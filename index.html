@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>学习大冒险 · 九境秘境闯关</title>
+<style>
+/* SECTION: base 原神幻想风主题 */
+:root{
+  --bg0:#0b1120; --bg1:#14203a; --bg2:#1b2c4c;
+  --card:rgba(20,32,56,.78); --card2:rgba(255,255,255,.06);
+  --ink:#f2eddd; --muted:#aeb9d4; --gold:#e6c069; --gold2:#ffd977; --amber:#c99a3f;
+  --good:#4fd18a; --bad:#f2685c; --line:rgba(230,192,105,.30);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(900px 420px at 85% -60px, rgba(98,140,255,.28), transparent 60%),
+    radial-gradient(700px 380px at 10% 20%, rgba(184,120,255,.14), transparent 55%),
+    linear-gradient(180deg,#0a101f 0%,#101b31 45%,#152644 100%);
+  background-attachment:fixed;
+  display:flex; justify-content:center;
+}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 22%, rgba(255,255,255,.9), transparent 60%),
+    radial-gradient(1.1px 1.1px at 28% 70%, rgba(255,236,180,.8), transparent 60%),
+    radial-gradient(1.6px 1.6px at 45% 15%, rgba(255,255,255,.85), transparent 60%),
+    radial-gradient(1px 1px at 62% 55%, rgba(190,220,255,.9), transparent 60%),
+    radial-gradient(1.3px 1.3px at 78% 30%, rgba(255,255,255,.8), transparent 60%),
+    radial-gradient(1px 1px at 88% 72%, rgba(255,230,170,.9), transparent 60%),
+    radial-gradient(1.2px 1.2px at 34% 40%, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(1px 1px at 55% 85%, rgba(200,225,255,.8), transparent 60%);
+  animation:twinkle 5s ease-in-out infinite alternate;
+}
+@keyframes twinkle{from{opacity:.55}to{opacity:1}}
+#app{
+  width:100%; max-width:520px; min-height:100dvh; position:relative; z-index:1;
+}
+.view{display:none; padding:16px 16px 96px; animation:fadein .35s}
+.view.on{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1,h2,h3{font-family:KaiTi,"Kaiti SC","STKaiti",serif}
+.btn{
+  display:inline-block;border:none;border-radius:14px;cursor:pointer;
+  background:linear-gradient(180deg,#f6d98c,#cf9f45);color:#241a06;font-size:17px;font-weight:800;
+  padding:13px 26px;box-shadow:0 4px 0 #8a6420,0 10px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6);
+  transition:transform .08s;letter-spacing:1px;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6420}
+.btn.ghost{background:rgba(255,255,255,.07);color:var(--gold2);border:1.5px solid var(--line);box-shadow:none}
+.btn.small{padding:8px 16px;font-size:14px;border-radius:10px}
+.btn:disabled{filter:grayscale(.85);opacity:.5;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 6px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+/* SECTION: hud */
+#hud{position:sticky;top:0;z-index:40;display:flex;gap:8px;align-items:center;
+  padding:11px 14px;background:rgba(10,16,31,.88);color:var(--ink);
+  border-bottom:1.5px solid var(--line);backdrop-filter:blur(10px);font-weight:700;font-size:14px}
+#hud .sp{flex:1}
+#hud .chip{display:flex;align-items:center;gap:4px;background:rgba(230,192,105,.12);padding:4px 10px;border-radius:999px;border:1px solid rgba(230,192,105,.25)}
+#hud .title{font-family:KaiTi,"Kaiti SC",serif;font-size:16px;color:var(--gold2);text-shadow:0 0 12px rgba(255,217,119,.4)}
+/* SECTION: start */
+#view-start{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 22px 96px;min-height:100dvh}
+#view-start.on{display:flex}
+.totem{font-size:86px;filter:drop-shadow(0 0 22px rgba(255,217,119,.45));animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+#view-start h1{font-size:44px;letter-spacing:8px;margin:10px 0 4px;
+  background:linear-gradient(180deg,#fff3cf,#e6c069);-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 30px rgba(230,192,105,.25)}
+#view-start .sub{color:var(--muted);font-size:14px;letter-spacing:3px;margin-bottom:24px}
+#intro-box{max-width:400px;text-align:left;font-size:14.5px;line-height:1.9;padding:18px 20px;color:#d9e1f2;margin-bottom:14px}
+.name-input{font-size:17px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:rgba(255,255,255,.08);width:min(260px,80vw);text-align:center;font-family:inherit;color:var(--ink)}
+.name-input:focus{outline:none;border-color:var(--gold)}
+#share-note{max-width:400px}
+/* SECTION: map */
+#map-banner{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.bn{padding:14px 12px;text-align:center;cursor:pointer;transition:transform .1s}
+.bn:active{transform:scale(.96)}
+.bn .em{font-size:26px;filter:drop-shadow(0 0 10px rgba(255,217,119,.5))}
+.bn .tt{font-weight:800;font-size:15px;margin-top:4px}
+.bn .ct{font-size:12px;color:var(--muted);margin-top:3px;min-height:16px}
+.bn.alert{border-color:var(--gold)}
+.bn.alert .ct{color:var(--gold2);font-weight:700}
+.region{margin:14px 0;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(8px)}
+.region-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none}
+.region-ico{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;
+  box-shadow:0 0 16px var(--rc,rgba(255,217,119,.4)),inset 0 -4px 0 rgba(0,0,0,.25)}
+.region-info{flex:1}
+.region-info b{font-size:17px}
+.region-info small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.region-prog{font-size:12px;color:var(--gold);font-weight:700;text-align:right}
+.region-body{display:none;padding:4px 18px 18px}
+.region.open .region-body{display:block}
+.nodes{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding-top:8px}
+.node{position:relative;width:74px;text-align:center;cursor:pointer}
+.node .ball{width:58px;height:58px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:24px;border:2px solid rgba(255,255,255,.5);
+  background:radial-gradient(circle at 35% 28%, rgba(255,255,255,.55), transparent 40%), var(--nc,#8a6cff);
+  box-shadow:0 0 18px var(--ng,rgba(138,108,255,.55)),0 4px 10px rgba(0,0,0,.4);transition:transform .12s}
+.node.locked .ball{background:radial-gradient(circle at 35% 28%, rgba(255,255,255,.2), transparent 40%), #37435c;border-color:#4a566f;box-shadow:none;color:#8b96ac}
+.node.done .ball{background:radial-gradient(circle at 35% 28%, #fff6d8, transparent 45%), #e6c069;border-color:#fff0c0;box-shadow:0 0 20px rgba(230,192,105,.6)}
+.node:not(.locked):active .ball{transform:scale(.88)}
+.node .nm{font-size:12.5px;margin-top:6px;font-weight:700;color:#e8eefc}
+.node .gr{font-size:10.5px;color:var(--muted)}
+.node .stars{position:absolute;top:-6px;right:2px;font-size:11px;background:rgba(230,192,105,.2);color:var(--gold2);padding:1px 5px;border-radius:999px;border:1px solid var(--line)}
+.tip-line{margin:8px 2px 0;font-size:12.5px;color:var(--muted);text-align:center;font-style:italic}
+/* SECTION: run */
+#view-run{padding:0 0 12px}
+#stage{position:relative;height:250px;overflow:hidden;border-bottom:1.5px solid var(--line);
+  background:linear-gradient(180deg,#14264a 0%,#1d3a66 42%,#274b78 55%,#2e5580 55.5%,#243f60 100%)}
+#stage .deco{position:absolute;font-size:26px;opacity:.9}
+#ground{position:absolute;left:0;right:0;bottom:0;height:92px;
+  background:repeating-linear-gradient(90deg,#274063 0 46px,#2c4870 46px 92px);border-top:3px solid rgba(230,192,105,.5)}
+#runner{position:absolute;left:46px;bottom:70px;font-size:44px;transition:transform .3s;transform-origin:bottom center;filter:drop-shadow(0 0 10px rgba(255,217,119,.4))}
+#runner.run{animation:runbob .38s infinite}
+@keyframes runbob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+#runner.jump{animation:jump .6s ease}
+@keyframes jump{0%{transform:none}30%{transform:translateY(-64px) rotate(-14deg) scale(1.06)}100%{transform:none}}
+#runner.hurt{animation:shake .5s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px) rotate(6deg)}60%{transform:translateX(8px) rotate(-6deg)}}
+.obst{position:absolute;bottom:74px;font-size:40px;transition:left .25s linear, opacity .4s, transform .4s}
+.obst.pass{transform:scale(1.6) translateY(-30px);opacity:0}
+#prog{position:absolute;left:12px;right:12px;top:10px;height:12px;background:rgba(10,16,31,.55);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#cf9f45,#ffe9a8);transition:width .3s;box-shadow:0 0 10px rgba(255,217,119,.6)}
+#runhud{position:absolute;right:12px;top:28px;display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:15px}
+#runhud .hp{color:#ff8f86}
+#runhud .cb{color:var(--gold2);background:rgba(230,192,105,.14);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px}
+#runhud .cmb{color:#ffd9a0;background:rgba(242,140,80,.2);border:1px solid rgba(242,140,80,.4);border-radius:999px;padding:2px 10px;font-size:13px}
+#qbox{margin:14px 16px 0;padding:16px 18px}
+#qtimer{height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:12px}
+#qtimer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4fd18a,#e6c069)}
+#qtext{font-size:16.5px;font-weight:700;line-height:1.7;min-height:56px;color:#eef2fb}
+#qopts{display:grid;gap:10px;margin-top:12px}
+.opt{border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);border-radius:12px;padding:12px 14px;font-size:15.5px;cursor:pointer;text-align:left;line-height:1.5;font-family:inherit;color:var(--ink);transition:all .12s}
+.opt:hover{border-color:var(--gold);background:rgba(230,192,105,.12)}
+.opt:active{transform:scale(.98)}
+.opt.right{background:rgba(79,209,138,.18);border-color:var(--good);color:#b8f5d0;font-weight:700;box-shadow:0 0 14px rgba(79,209,138,.35)}
+.opt.wrong{background:rgba(242,104,92,.18);border-color:var(--bad);color:#ffc4be;animation:shake .4s}
+.opt.dim{opacity:.45}
+#qexp{display:none;margin-top:10px;font-size:13.5px;color:#dbe4f5;background:rgba(230,192,105,.1);border-left:4px solid var(--gold);padding:9px 12px;border-radius:0 10px 10px 0;line-height:1.7}
+#btn-cont{background:linear-gradient(180deg,#7fe0a8,#3aa56e);box-shadow:0 3px 0 #1e6a44;color:#0c2a1a;width:100%;display:none;margin-top:10px}
+/* SECTION: result */
+#view-result{text-align:center;padding-top:30px}
+.resmedal{font-size:76px;animation:bob 2s infinite;filter:drop-shadow(0 0 24px rgba(255,217,119,.5))}
+#result h2{font-size:30px;margin:8px 0 2px;font-family:KaiTi,"Kaiti SC",serif;color:var(--gold2)}
+.starrow{font-size:34px;letter-spacing:6px;color:var(--gold2);text-shadow:0 0 18px rgba(255,217,119,.5)}
+.scoreboard{display:flex;justify-content:center;gap:10px;margin:16px 0;flex-wrap:wrap}
+.scoreboard .cell{min-width:92px;padding:12px 10px}
+.cell b{display:block;font-size:22px;color:var(--gold2)}
+.cell span{font-size:12px;color:var(--muted)}
+.course-box{text-align:left;margin-top:10px}
+.course-box h3{font-size:18px;margin:16px 0 10px;color:var(--gold2)}
+.course{padding:13px 15px;margin-bottom:10px}
+.course .row{display:flex;align-items:center;gap:10px}
+.course .plat{font-size:11px;color:#fff;border-radius:6px;padding:2px 8px;background:#fb7299;font-weight:700;flex-shrink:0}
+.course .plat.dy{background:#5a4bd8}
+.course b{font-size:15px}
+.course p{font-size:12.5px;color:var(--muted);margin:6px 0 8px;line-height:1.6}
+.course .tip{font-size:11px;color:#8b96ac;margin-bottom:8px}
+.course a.go{display:inline-block;text-decoration:none;font-size:13.5px;font-weight:700;color:#241a06;background:linear-gradient(90deg,#f6d98c,#cf9f45);padding:8px 16px;border-radius:999px}
+.badminton-box{text-align:left;margin-top:18px;padding:16px}
+.badminton-box h3{margin-bottom:6px;color:var(--gold2)}
+/* SECTION: codex */
+.tabs{display:flex;gap:6px;margin:6px 0 14px;flex-wrap:wrap}
+.tab{flex:1;min-width:70px;text-align:center;padding:9px 4px;border-radius:12px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--muted);font-size:13px}
+.tab.on{background:rgba(230,192,105,.18);color:var(--gold2);border-color:var(--line);text-shadow:0 0 8px rgba(255,217,119,.5)}
+.codex-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.kcard{padding:14px 16px}
+.kcard .from{font-size:11px;color:#8b96ac;margin-bottom:6px}
+.kcard p{font-size:14px;line-height:1.8;color:#dbe4f5}
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.bdg{text-align:center;padding:14px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.bdg.off{filter:grayscale(.9);opacity:.4}
+.bdg .em{font-size:30px}
+.bdg .nm{font-size:12.5px;font-weight:700;margin-top:6px}
+.bdg .ds{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.wr-item{padding:14px 16px;margin-bottom:12px}
+.wr-item .from{font-size:11px;color:#8b96ac;margin-bottom:6px;display:flex;justify-content:space-between}
+.wr-item .q{font-size:14.5px;font-weight:700;line-height:1.6}
+.wr-item .ans{font-size:13px;color:#9fe8bd;margin-top:6px}
+.wr-item .exp{font-size:12.5px;color:#cdd7ea;background:rgba(230,192,105,.1);border-left:4px solid var(--gold);padding:8px 10px;border-radius:0 8px 8px 0;margin-top:6px;line-height:1.7}
+.wr-item .due{color:var(--gold2);font-weight:700}
+.wr-empty{text-align:center;color:var(--muted);padding:24px}
+.log-item{padding:11px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;font-size:13.5px}
+.log-item .lt{color:#8b96ac;font-size:11.5px;white-space:nowrap}
+.log-item .lm{flex:1}
+.log-item .ls{font-weight:800}
+.log-item .ls.win{color:var(--good)}
+.log-item .ls.lose{color:var(--bad)}
+.log-sum{padding:14px 16px;margin-bottom:12px;line-height:2;font-size:14px}
+.log-sum b{color:var(--gold2);font-size:17px}
+.hint-bar{font-size:12.5px;color:#cdd7ea;background:rgba(230,192,105,.1);border:1px solid rgba(230,192,105,.22);border-radius:10px;padding:9px 12px;margin-bottom:12px;line-height:1.7}
+/* SECTION: weapons 武器库 */
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.weapon{text-align:center;padding:14px 8px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05)}
+.weapon.made{border-color:var(--wc);box-shadow:0 0 22px var(--wg),inset 0 0 18px var(--wg);background:rgba(255,255,255,.09)}
+.weapon .em{font-size:34px;filter:grayscale(1) brightness(.6)}
+.weapon.made .em{filter:none;animation:bob 3s ease-in-out infinite}
+.weapon .nm{font-size:12.5px;font-weight:800;margin-top:6px}
+.weapon .frag{font-size:11px;color:var(--muted);margin-top:4px}
+.weapon .cbar{height:6px;border-radius:999px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}
+.weapon .cbar i{display:block;height:100%;background:linear-gradient(90deg,transparent,var(--wc,#8a6cff));box-shadow:0 0 8px var(--wc)}
+.weapon button{margin-top:8px}
+/* SECTION: chest 宝箱弹窗 */
+#chest{position:fixed;inset:0;z-index:90;background:rgba(6,10,20,.8);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center}
+.chest-inner{padding:34px 30px;text-align:center;max-width:340px;border-width:2px;
+  box-shadow:0 0 60px rgba(230,192,105,.35);animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.chest-em{font-size:76px;animation:bob 1.6s ease-in-out infinite;filter:drop-shadow(0 0 26px rgba(255,217,119,.7))}
+#chest h2{margin:10px 0 8px;color:var(--gold2)}
+#chest p{font-size:14px;color:#dbe4f5;line-height:1.8;margin-bottom:18px}
+/* SECTION: toast&common */
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(12,18,34,.95);color:var(--gold2);
+  padding:10px 20px;border-radius:999px;font-size:14px;z-index:99;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;border:1px solid var(--line)}
+#toast.on{opacity:1}
+.center{display:flex;flex-direction:column;align-items:center}
+.mt{margin-top:18px}
+.foot{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:flex;gap:10px;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(10,16,31,.92) 40%);z-index:30}
+.foot .btn{flex:1}
+#view-start .foot{position:static;transform:none;background:none;margin-top:26px;width:auto}
+.hidden{display:none!important}
+@media (min-width:521px){#app{min-height:100dvh;margin:0 auto}}
+</style>
+</head>
+<body>
+<noscript><div style="padding:30px;text-align:center;color:#ffd977">🔖 请在手机或电脑的浏览器中打开本文件并允许 JavaScript，游戏才能运行。</div></noscript>
+<div id="stars" aria-hidden="true"></div>
+<div id="app">
+
+<!-- SECTION: hud -->
+<header id="hud" class="hidden">
+  <span class="title" id="hud-title">学习大冒险</span>
+  <span class="sp"></span>
+  <span class="chip">🪙 <b id="hud-coins">0</b></span>
+  <span class="chip">🎖️ <b id="hud-lv">Lv.1</b></span>
+</header>
+
+<!-- SECTION: start -->
+<section id="view-start" class="on">
+  <div class="totem">🐕‍🦺</div>
+  <h1>学习大冒险</h1>
+  <div class="sub">九境秘境 · 通关探险手册</div>
+  <div class="card" id="intro-box"></div>
+  <input class="name-input" id="name-input" maxlength="8" placeholder="探险家名字">
+  <div class="hint-bar" id="share-note" style="max-width:400px;margin:14px auto 0">🌐 <b>分享与存档</b>：把本文件发给任何人，TA 在自己的手机/电脑浏览器打开即可游玩；进度、成绩、武器碎片都存在 TA 自己的设备里，互不影响。跨设备迁移用背包「📊日志」的存档导出/导入。</div>
+  <div class="foot">
+    <button class="btn" id="btn-go" data-primary-action>🧭 启程冒险</button>
+    <button class="btn ghost" id="btn-continue" style="display:none">📖 继续旅程</button>
+  </div>
+</section>
+
+<!-- SECTION: map -->
+<section id="view-map" class="view">
+  <div id="map-intro"></div>
+  <div id="map-banner"></div>
+  <div id="regions"></div>
+</section>
+
+<!-- SECTION: run -->
+<section id="view-run" class="view">
+  <div id="stage">
+    <div id="prog"><i></i></div>
+    <div id="runhud">
+      <span class="hp" id="hp">❤️❤️❤️</span>
+      <span class="cb">🪙 <b id="run-coins">0</b></span>
+      <span class="cmb" id="combo" style="visibility:hidden">🔥x1</span>
+    </div>
+    <div class="deco" style="left:20%;top:22px">☄️</div>
+    <div class="deco" style="left:70%;top:40px">🌙</div>
+    <div class="deco" style="left:45%;bottom:96px;font-size:20px;opacity:.5">✨</div>
+    <div id="ground"></div>
+    <div class="obst" id="obst">🪨</div>
+    <div id="runner">🏃‍♀️</div>
+  </div>
+  <div class="card" id="qbox">
+    <div id="qtimer"><i></i></div>
+    <div id="qtext"></div>
+    <div id="qopts"></div>
+    <div id="qexp"></div>
+    <button class="btn small" id="btn-cont">继续下一题 →（<span id="cont-n">15</span>s）</button>
+  </div>
+  <div style="text-align:center;margin-top:14px">
+    <button class="btn ghost small" id="btn-quit">🏳️ 撤退（金币与记录保留）</button>
+  </div>
+</section>
+
+<!-- SECTION: result -->
+<section id="view-result" class="view">
+  <div class="resmedal" id="res-emoji">🏆</div>
+  <h2 id="res-title">关卡告捷！</h2>
+  <div class="starrow" id="res-stars">★★★</div>
+  <div class="scoreboard">
+    <div class="card cell"><b id="s-coins">0</b><span>获得金币</span></div>
+    <div class="card cell"><b id="s-combo">0</b><span>最高连击</span></div>
+    <div class="card cell"><b id="s-acc">0%</b><span>正确率</span></div>
+  </div>
+  <div id="drop-box"></div>
+  <div class="course-box" id="course-box"></div>
+  <div class="card badminton-box" id="bad-box">
+    <h3>🏸 球场角落 · 教练提问</h3>
+    <p style="font-size:13px;color:var(--muted)" id="bad-tip">答对额外 +20 金币！</p>
+    <div id="bad-q"></div>
+    <div id="qopts-bad" style="display:grid;gap:8px;margin-top:8px"></div>
+    <div id="bad-exp" style="display:none;margin-top:8px;font-size:12.5px;color:#cdd7ea;background:rgba(230,192,105,.1);padding:8px 10px;border-radius:8px"></div>
+  </div>
+  <div style="display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap">
+    <button class="btn" id="btn-next">⛺ 回地图</button>
+    <button class="btn ghost" id="btn-retry">🔁 再挑战（冲三星）</button>
+  </div>
+</section>
+
+<!-- SECTION: codex -->
+<section id="view-codex" class="view">
+  <div class="tabs">
+    <div class="tab on" data-tab="k">📖 图鉴</div>
+    <div class="tab" data-tab="g">⚔️ 武器</div>
+    <div class="tab" data-tab="b">🎖️ 徽章</div>
+    <div class="tab" data-tab="w">❌ 错题</div>
+    <div class="tab" data-tab="l">📊 日志</div>
+    <div class="tab" data-tab="c">🎬 课程</div>
+  </div>
+  <div id="codex-k" class="codex-grid"></div>
+  <div id="codex-g" class="hidden"></div>
+  <div id="codex-b" class="badge-grid hidden"></div>
+  <div id="codex-w" class="hidden"></div>
+  <div id="codex-l" class="hidden"></div>
+  <div id="codex-c" class="hidden"></div>
+</section>
+
+<!-- SECTION: foot-nav -->
+<div class="foot hidden" id="main-nav">
+  <button class="btn ghost" id="nav-map">🗺️ 地图</button>
+  <button class="btn ghost" id="nav-codex">🎒 背包</button>
+  <button class="btn ghost" id="nav-reset" style="max-width:88px">🧹 重来</button>
+</div>
+
+<div id="toast"></div>
+
+<!-- SECTION: chest 周期奖励宝箱 -->
+<div id="chest" class="hidden">
+  <div class="chest-inner card">
+    <div class="chest-em" id="chest-em">🎁</div>
+    <h2 id="chest-title">百击大师！</h2>
+    <p id="chest-desc"></p>
+    <button class="btn" id="chest-ok">收下宝藏 ✨</button>
+  </div>
+</div>
+</div>
+
+<script>
+/* SECTION: data-cn-math 语文/数学 题库（人教版口径，五六年级重点）
+   结构：window.QB[科目id].chapters.push(...) 每章含 cards(知识速读卡) 与 questions(题目)
+   a = 正确选项下标 */
+window.QB = window.QB || {};
+window.QB.chinese = {
+  chapters: [
+    {
+      id: 'cn1', name: '字词秘境', grade: '五~六年级',
+      blurb: '错别字陷阱、多音字暗号，全部藏在碑文里。',
+      cards: ['辨析错别字：先弄懂词义再判断，如"变本加厉"的"厉"是磨砺、加剧的意思，不能写成"利"。', '多音字靠意义定音："强迫"表"硬要"读 qiǎng，"强大"读 qiáng。', '近义词辨析看搭配和感情色彩，把词放回句子里读一遍最可靠。'],
+      questions: [
+        { q: '碑门上刻着四个词语，哪个完全没错别字？', opts: ['迫不急待', '应接不暇', '变本加利', '走头无路'], a: 1, exp: '"迫不及待""变本加厉""走投无路"都是高频错别字；"应接不暇"指东西太多看不过来，写法正确。' },
+        { q: '"强迫"的"强"应该读作？', opts: ['qiáng', 'qiǎng', 'qiàng'], a: 1, exp: '表示"硬要、迫使"时读 qiǎng（强迫、勉强）；表示"力量大"读 qiáng。' },
+        { q: '"应接不暇"中的"暇"意思是？', opts: ['空闲', '瑕疵', '远行'], a: 0, exp: '"暇"指空闲时间（日字旁与时间有关），整个词形容来人或事情太多，应付不过来。' },
+        { q: '关联词填进句子："（ ）雨下得很大，（ ）他按时到校了。"', opts: ['因为……所以……', '虽然……但是……', '不但……而且……'], a: 1, exp: '前后分句意思相反，是转折关系，用"虽然……但是……"。' },
+        { q: '下面哪句话中成语用得正确？', opts: ['新图书馆人迹罕至，读者絡绎不绝', '张老师诲人不倦，每次都耐心讲解错题', '他们俩形影不离，从来玩不到一起'], a: 1, exp: '"诲人不倦"形容耐心教导别人不知疲倦，用在本句恰当。A 句"人迹罕至"与"络绎不绝"自相矛盾；C 句"形影不离"与"玩不到一起"矛盾。' }
+      ]
+    },
+    {
+      id: 'cn2', name: '古诗暗窖', grade: '五~七年级',
+      blurb: '诗魂们出了考题，答对才能点亮石灯。',
+      cards: ['杜甫被称为"诗圣"，李白是"诗仙"，白居易是"诗魔"——记称号先记人名。', '"海日生残夜，江春入旧年"（王湾《次北固山下》）蕴含着新事物孕育于旧事物之中的哲理。', '"但使龙城飞将在"中的"飞将"指汉代名将李广，人称"飞将军"。'],
+      questions: [
+        { q: '"读书破万卷，下笔如有神"是谁的诗句？', opts: ['李白', '杜甫', '白居易'], a: 1, exp: '这是杜甫《奉赠韦左丞丈二十二韵》中的名句。' },
+        { q: '"谁言寸草心，报得三春晖"中，"三春晖"比喻什么？', opts: ['春天的景色', '母爱', '阳光'], a: 1, exp: '诗人把小草般微薄的孝心，对比春日阳光般深厚的母爱，"三春晖"比喻母爱。' },
+        { q: '"海日生残夜，江春入旧年"妙在何处？', opts: ['描写海上日出很壮观', '暗示新事物孕育于旧事物之中，富有哲理', '写出了思乡之情'], a: 1, exp: '红日生于残夜、春意闯入旧年，说明新生活力不可阻挡，是七年级上册必考哲理句。' },
+        { q: '"但使龙城飞将在，不教胡马度阴山"中的"飞将"指？', opts: ['李广', '岳飞', '霍去病'], a: 0, exp: '"飞将"即"飞将军"李广，王昌龄借他盼望朝廷起任用良将、平息边患。' },
+        { q: '下面哪句诗与"月亮"这一意象没有关系？', opts: ['举头望明月，低头思故乡', '月是故乡明', '日出江花红胜火，春来江水绿如蓝', '小时不识月，呼作白玉盘'], a: 2, exp: '"日出江花红胜火"出自白居易《忆江南》，写的是日出、江花与春水，没有月亮；其他三项都以月为核心意象。' }
+      ]
+    },
+    {
+      id: 'cn3', name: '阅读迷宫', grade: '五~七年级',
+      blurb: '迷宫的每道门都藏着一个阅读方法。',
+      cards: ['概括主要内容的方法：先弄清"写了什么人/事，结果如何"，再想想"作者想表达什么感情或道理"。', '开头段常见作用：引出下文、设置悬念、为后文作铺垫、点题。', '比喻的表达效果答题式：把XX比作XX，生动形象地写出了XX的特点，表达了XX之情。'],
+      questions: [
+        { q: '一篇文章开头写"那天，我第一次见到了大海"，开头段最可能的作用是？', opts: ['引出下文对看海经历的描写', '总结全文', '与结尾照应'], a: 0, exp: '"第一次见到"自然引出下文的故事，属于引出开头、总领全篇的写法。' },
+        { q: '"他像一棵挺立在风雪里的白杨树。"这句话运用了什么手法？', opts: ['比喻', '夸张', '排比'], a: 0, exp: '把"他"比作"白杨树"，是比喻，生动写出了他高大挺拔、坚强不屈的形象。' },
+        { q: '《鲁滨逊漂流记》的作者是？', opts: ['笛福', '斯威夫特', '马克·吐温'], a: 0, exp: '英国作家笛福的代表作，也是六年级下册名著推荐书目，讲鲁滨逊荒岛求生的冒险故事。' },
+        { q: '概括文章主要内容，正确的方法是？', opts: ['把第一段抄下来', '抓清"写了什么+想表达什么"，用简洁的话连起来', '把每件事都详细复述一遍'], a: 1, exp: '概括要舍弃细节、保留主干：人物+事件+结果，再加上作者情感或道理。' },
+        { q: '妈妈说："孩子，你——"这句话中的破折号表示？', opts: ['声音的中断或停顿', '解释说明', '话题转移'], a: 0, exp: '话没有说完就停住了，破折号表示语言的中断或欲言又止。' }
+      ]
+    },
+    {
+      id: 'cn4', name: '写作宝库', grade: '五~七年级',
+      blurb: '守门人说：会讲故事的人，才能带走这支神笔。',
+      cards: ['写人要抓住典型事例+动作、语言、神态细节，空喊"他是一个好人"没有说服力。', '记事作文要避免"流水账"：与中心关系最紧的片段要放慢、写细，其余一笔带过。', '好开头直入现场（"哨声一响，我冲出了起跑线"），好结尾与开头呼应、点出感受。'],
+      questions: [
+        { q: '要把"我的教练"写得生动，最好的方法是？', opts: ['多用"伟大""高尚"这样的形容词', '选一件典型小事，写清他的动作、语言、神态', '把他的家庭住址、年龄都列出来'], a: 1, exp: '细节描写（动作/语言/神态/心理）+典型事例，人物才能立起来。' },
+        { q: '写《第一次打羽毛球》，哪个开头最吸引人？', opts: ['在我的记忆中，有许多第一次……', '哨声还没落，球已经朝我脸飞来——那是我第一次上场', '那天天气晴朗，万里无云'], a: 1, exp: '直接进入最紧张的时刻（直入式开头）最能抓住读者；"在我的记忆中"和写天气都是老套开头。' },
+        { q: '作文《一个帮助过我的人》，结尾写到"每当我拿起钢笔，就会想起她温暖的笑"，这样的结尾好在？', opts: ['字数多', '呼应开头、点出情感', '用了名言'], a: 1, exp: '结尾用熟悉的物件呼应前文，含蓄表达感激，是标准的"照应式结尾"。' },
+        { q: '避免把事写成"流水账"的关键是？', opts: ['尽量多写字数', '分清主次，把最重要的部分写具体', '全部用四字词语'], a: 1, exp: '详写最能表现中心的片段，略写次要内容，文章才有起伏。' },
+        { q: '给《那次玩得真高兴》选材，最合适的是？', opts: ['选最惊天动地的大事', '选自己亲身经历、印象最深的一个玩耍场面', '选别人作文里写过的'], a: 1, exp: '选材要紧扣题目（玩得真高兴）且真实具体，亲身经历的小场面比虚构的"大事"更打动人。' }
+      ]
+    }
+  ]
+};
+window.QB.math = {
+  chapters: [
+    {
+      id: 'ma1', name: '分数峡谷', grade: '五年级下',
+      blurb: '峡谷的吊桥由分数拼成，算对才能通过。',
+      cards: ['分数的基本性质：分子分母同时乘或除以相同的数（0除外），分数大小不变——约分和通分都靠它。', '异分母分数相加减：先通分成同分母，再加减分子。', '分数乘分数：分子乘分子做分子，分母乘分母做分母，能约分的先约分。'],
+      questions: [
+        { q: '把 18/24 化成最简分数是？', opts: ['3/4', '2/3', '9/12', '6/8'], a: 0, exp: '18 和 24 的最大公因数是 6，同除以 6 得 3/4；9/12 和 6/8 还能继续约分。' },
+        { q: '5/6 和 6/7 哪个大？', opts: ['5/6', '6/7', '一样大'], a: 1, exp: '通分：5/6=35/42，6/7=36/42，所以 6/7 大。也可以想"都差一个分子到 1"：6/7 差得少所以更大。' },
+        { q: '1/2 + 1/3 = ?', opts: ['2/5', '5/6', '1/6'], a: 1, exp: '通分：3/6 + 2/6 = 5/6。分数相加不能分子加分子、分母加分母！' },
+        { q: '2/3 × 3/4 = ?', opts: ['1/2', '5/7', '6/12以上都不对'], a: 0, exp: '分子乘分子、分母乘分母：6/12 = 1/2（先约分更快：2/3×3/4，3约掉，2/4=1/2）。' },
+        { q: '一根绳子长 4/5 米，用去它的 1/2，用去了多少米？', opts: ['2/5 米', '4/5 米', '1/2 米'], a: 0, exp: '求一个数的几分之几用乘法：4/5 × 1/2 = 4/10 = 2/5 米。' }
+      ]
+    },
+    {
+      id: 'ma2', name: '小数金矿', grade: '五~六年级',
+      blurb: '金块上标着小数与百分数，认对才能拿走。',
+      cards: ['小数化分数：看位数——0.25 是两位小数，就是 25/100，约分为 1/4。', '百分数：表示一个数是另一个数的百分之几；分数化百分数先化成小数再乘 100。', '打折="现价是原价的百分之几十"：打九折就是原价×90%。'],
+      questions: [
+        { q: '0.25 化成分数是？', opts: ['1/4', '2/5', '1/25'], a: 0, exp: '0.25 = 25/100 = 1/4。' },
+        { q: '3.6 × 0.5 = ?', opts: ['1.8', '18', '0.18'], a: 0, exp: '乘 0.5 就是一半：3.6 的一半是 1.8。' },
+        { q: '2/5 化成百分数是？', opts: ['20%', '40%', '50%'], a: 1, exp: '2/5 = 0.4 = 40%。' },
+        { q: '一支羽毛球拍原价 80 元，商场打八五折，现价是？', opts: ['68 元', '65 元', '72 元'], a: 0, exp: '八五折 = 85%：80 × 0.85 = 68 元。' },
+        { q: '下面哪个是循环小数？', opts: ['0.5', '3.333……', '0.125'], a: 1, exp: '小数部分从某一位起一个数字依次不断重复出现，像 3.333……这样，就是循环小数。' }
+      ]
+    },
+    {
+      id: 'ma3', name: '负数冰原', grade: '六年级上~七年级上',
+      blurb: '冰原上冷到零下，认识负数才不会被冻住。',
+      cards: ['正负数表示相反意义的量：零上 5℃ 记作 +5℃，零下 3℃ 记作 -3℃。', '数轴上右边的数总比左边大；两个负数比大小，绝对值大的反而小。', '有理数加法：异号两数相加，取绝对值较大的符号，并用较大绝对值减较小绝对值。'],
+      questions: [
+        { q: '银川冬天最低气温可达零下 20℃，记作？', opts: ['+20℃', '-20℃', '20'], a: 1, exp: '零下用负号表示：-20℃；0℃是分界点。' },
+        { q: '-3 和 -5 相比，哪个大？', opts: ['-3', '-5', '一样大'], a: 0, exp: '数轴上 -3 在 -5 的右边，所以 -3 大。两个负数比较：绝对值大的反而小（|−5|=5 > |−3|=3）。' },
+        { q: '(-2) + 5 = ?', opts: ['3', '-3', '7'], a: 0, exp: '异号相加取绝对值大的符号（正），5 - 2 = 3，结果是 3。' },
+        { q: '下面哪组是"相反意义的量"？', opts: ['盈利3件与亏损3件', '身高160与体重50', '向左走与向北走'], a: 0, exp: '相反意义的量必须同一属性、方向相反：盈利与亏损是一对；向"左"与向"北"方向不相反。' },
+        { q: '下列各数中，绝对值最小的是？', opts: ['0', '-4', '-1'], a: 0, exp: '0 的绝对值是 0，是全体数中最小的绝对值；-4 的绝对值是 4，-1 的绝对值是 1。' }
+      ]
+    },
+    {
+      id: 'ma4', name: '方程与图形密室', grade: '六年级~七年级上',
+      blurb: '密室机关要解方程、量图形才能触发。',
+      cards: ['解方程依据等式性质：两边同时加、减、乘、除同一个数（除数不为0），等式仍成立。', '圆：周长 C=2πr，面积 S=πr²（π≈3.14）。', '三角形面积 = 底×高÷2——任何三角形都要除以 2！'],
+      questions: [
+        { q: '解方程：x + 12 = 30，x = ?', opts: ['18', '42', '22'], a: 0, exp: '两边同时减 12：x = 30 - 12 = 18。' },
+        { q: '解方程：3x = 24，x = ?', opts: ['8', '7', '21'], a: 0, exp: '两边同时除以 3：x = 8。' },
+        { q: '圆的面积公式是？', opts: ['S = πr²', 'S = 2πr', 'S = πd'], a: 0, exp: 'S=πr²；2πr 是周长公式，别混。' },
+        { q: '半径 2 厘米的圆，面积是多少？（π取3.14）', opts: ['12.56 平方厘米', '6.28 平方厘米', '4 平方厘米'], a: 0, exp: 'S = 3.14 × 2² = 3.14 × 4 = 12.56 平方厘米。' },
+        { q: '底 6 厘米、高 5 厘米的三角形，面积是？', opts: ['30 平方厘米', '15 平方厘米', '11 平方厘米'], a: 1, exp: '底×高÷2 = 6×5÷2 = 15 平方厘米。忘记÷2 是最常见的陷阱。' }
+      ]
+    }
+  ]
+};
+
+</script>
+<script>
+/* SECTION: data-en-bio-phy 英语/生物/物理 题库 */
+window.QB.english = {
+  chapters: [
+    {
+      id: 'en1', name: '音标字母塔', grade: '五~七年级',
+      blurb: '塔门上有咒语，读对才开得了门。',
+      cards: ['元音字母 a e i o u 在重读开音节里常读"字母本音"：name 中的 a 读 /eɪ/。', '英语 20 个辅音音素有清浊之分：/s/ 清音、/z/ 浊音，声带振不振动是关键。', '背单词先读准音：会读基本就会拼，效率比死记字母顺序高很多。'],
+      questions: [
+        { q: '下列单词中，字母 a 发 /eɪ/ 音的是？', opts: ['name', 'cat', 'bag'], a: 0, exp: 'name 是"开音节"（元音+辅音+不发音的e），a 读字母本音 /eɪ/；cat、bag 中 a 读 /æ/。' },
+        { q: '"apple" 开头的音是？', opts: ['/æ/', '/e/', '/ɑ/'], a: 0, exp: 'apple 读 /ˈæpl/，是学音标必会的嘴型：嘴巴张大、舌尖抵下齿。' },
+        { q: '下面哪个单词的 s 发浊音 /z/？', opts: ['dogs', 'cats', 'maps'], a: 0, exp: '浊辅音 g 后面的 s 读 /z/（dogs 读 /dɒɡz/）；清音 t、p 后读 /s/。' },
+        { q: '26 个英文字母中，元音字母有几个？', opts: ['5 个', '6 个', '4 个'], a: 0, exp: 'a e i o u 共 5 个元音字母，其余 21 个是辅音字母。' },
+        { q: '"ruler"（尺子）重音在哪个音节？', opts: ['第一个', '第二个', '没有重音'], a: 0, exp: 'ruler 读 /ˈruːlə/，双音节名词通常重音在前。' }
+      ]
+    },
+    {
+      id: 'en2', name: '语法护城河', grade: '七年级上',
+      blurb: '守护句子城门的主谓一致，一处也不能错。',
+      cards: ['be 动词口诀：我用 am、你用 are、is 连着他她它；单数用 is、复数用 are。', '一般现在时：主语是第三人称单数（he/she/it/名字）时，动词要加 -s/-es：She plays badminton.', '名词复数：以 s/x/sh/ch 结尾加 -es（boxes）；辅音+y 变 y 为 i 加 -es（cities）。'],
+      questions: [
+        { q: 'My sister ___ badminton every weekend.', opts: ['plays', 'play', 'playing'], a: 0, exp: '主语 my sister 是第三人称单数，一般现在时动词加 -s：plays。' },
+        { q: '选词填空：There ___ two books on the desk.', opts: ['are', 'is', 'am'], a: 0, exp: 'two books 是复数，there be 句型就近也靠复数用 are。' },
+        { q: '"box" 的复数形式是？', opts: ['boxs', 'boxes', 'boxies'], a: 1, exp: '以 x 结尾的名词变复数加 -es：boxes。' },
+        { q: 'I ___ a middle school student.', opts: ['am', 'is', 'are'], a: 0, exp: '第一人称 I 配 am——口诀"我用 am"。' },
+        { q: 'He ___ (not like) math.', opts: ["doesn't like", "don't like", 'not likes'], a: 0, exp: '第三人称单数的否定用 doesn\'t + 动词原形：doesn\'t like。' }
+      ]
+    },
+    {
+      id: 'en3', name: '情景词汇港', grade: '五~七年级',
+      blurb: '收集船票上的单词，开启新航线。',
+      cards: ['按话题组块记单词：运动类 ball/racket/net/score，比按字母表背记得牢。', '问时间用 What time is it? / What\'s the time?；回答"in+时间段"表将来：In ten minutes.', '方位介词：between...and...（在两者之间）、next to（紧挨着）、opposite（对面）。'],
+      questions: [
+        { q: '"打羽毛球"的正确说法是？', opts: ['play badminton', 'play the badminton', 'do badminton'], a: 0, exp: '球类运动前不加 the：play badminton / play basketball；乐器才加 the（play the piano）。' },
+        { q: '你想问几点了，应该说：', opts: ['What time is it?', 'Where is the time?', 'How is the clock?'], a: 0, exp: '固定句型 What time is it? 或 What\'s the time?' },
+        { q: 'The library is ___ the classroom ___ the office.（图书馆在教室和办公室之间）', opts: ['between; and', 'among; and', 'from; to'], a: 0, exp: '在两者之间用 between...and...；among 用于三者以上。' },
+        { q: '"图书馆"的英文是？', opts: ['library', 'laboratory', 'bookshop'], a: 0, exp: 'library /ˈlaɪbrəri/；laboratory 是实验室，bookshop 是书店，长得像但意思不同。' },
+        { q: '—How ___ your school? —It\'s big and beautiful.', opts: ['is', 'are', 'do'], a: 0, exp: 'your school 是单数，用 is：How is your school?（你的学校怎么样？）' }
+      ]
+    }
+  ]
+};
+window.QB.biology = {
+  chapters: [
+    {
+      id: 'bi1', name: '细胞微观城', grade: '七年级上',
+      blurb: '缩小成一粒灰尘，进入细胞之城。',
+      cards: ['动植物细胞共有的结构：细胞膜、细胞质、细胞核；植物细胞特有：细胞壁、液泡、叶绿体。', '细胞核里有遗传物质，是细胞的"控制中心"；线粒体是"动力车间"，呼吸作用在此进行。', '制作洋葱表皮临时装片口诀：擦→滴（清水）→撕→展→盖（避免气泡）→染（碘液）。'],
+      questions: [
+        { q: '人体口腔上皮细胞中没有的结构是？', opts: ['细胞壁', '细胞膜', '细胞核'], a: 0, exp: '细胞壁是植物细胞特有的结构（起支持保护作用），动物细胞没有。' },
+        { q: '细胞的"控制中心"是？', opts: ['细胞核', '细胞质', '液泡'], a: 0, exp: '细胞核内含遗传物质，控制着细胞的生长、发育和遗传。' },
+        { q: '西瓜甜甜的汁液主要来自于细胞结构中的？', opts: ['液泡', '叶绿体', '线粒体'], a: 0, exp: '液泡内的细胞液溶解着糖分等多种物质；叶绿体是光合作用场所。' },
+        { q: '把萝卜条泡进浓盐水，它会变软变短，原因是萝卜细胞', opts: ['失水', '吸水', '没有变化'], a: 0, exp: '周围溶液浓度大于细胞液浓度时细胞失水——这就是盐腌出水、萝卜变软的原理。' },
+        { q: '绿色植物进行光合作用的场所是？', opts: ['叶绿体', '线粒体', '细胞核'], a: 0, exp: '叶绿体把光能转变成化学能，储存在制造的有机物中。' }
+      ]
+    },
+    {
+      id: 'bi2', name: '人体引擎站', grade: '七年级下',
+      blurb: '参观人体工厂，弄清发动机如何运转。',
+      cards: ['呼吸系统：呼吸道（鼻咽喉气管支气管）是通道，肺是气体交换的主要场所。', '血液循环路线：体循环（左心室→全身→右心房）+肺循环（右心室→肺→左心房），一次完整循环经过心脏两次。', '小肠是消化吸收的主要场所：内表面积巨大（皱襞+绒毛）、有肠液胰液胆汁多种消化液。'],
+      questions: [
+        { q: '人体呼吸系统的主要器官是？', opts: ['肺', '气管', '鼻腔'], a: 0, exp: '肺是气体交换的场所；鼻咽喉气管支气管 mainly 是气体进出的通道。' },
+        { q: '消化食物和吸收营养的主要场所是？', opts: ['小肠', '胃', '大肠'], a: 0, exp: '小肠长、面积大、消化液多、绒毛壁薄，是消化吸收的主力；胃只初步消化蛋白质。' },
+        { q: '心脏四腔中，把血液泵向全身的是？', opts: ['左心室', '右心室', '左心房'], a: 0, exp: '左心室壁最厚，收缩把动脉血经主动脉送往全身（体循环起点）。' },
+        { q: '吸气时，肋骨间的肌肉和膈肌分别？', opts: ['收缩、收缩', '舒张、舒张', '收缩、舒张'], a: 0, exp: '吸气时两者都收缩→胸廓扩大→肺扩张→气体入肺。' },
+        { q: '动脉血的特点是？', opts: ['含氧多、颜色鲜红', '含氧少、颜色暗红', '一定流在动脉里'], a: 0, exp: '动脉血=含氧丰富颜色鲜红；静脉血=含氧少颜色暗红。注意肺动脉里流的反而是静脉血。' }
+      ]
+    },
+    {
+      id: 'bi3', name: '生态绿洲谷', grade: '七年级上~八年级',
+      blurb: '绿洲里藏着食物链的秘密。',
+      cards: ['生态系统由生物部分（生产者-植物、消费者-动物、分解者-细菌真菌）+非生物部分（阳光、水、空气等）组成。', '食物链写法：生产者→初级消费者→次级消费者……起点必须是植物，箭头指向"被吃者"方向（物质能量流动方向）。', '生态系统具有一定自动调节能力，但这种能力有限——外来干扰超过限度，生态平衡会被破坏。'],
+      questions: [
+        { q: '下列能构成一条完整食物链的是？', opts: ['草→兔→狼', '阳光→草→兔', '兔→狼→细菌'], a: 0, exp: '食物链从生产者（植物）开始到高级消费者结束；阳光是非生物，不能进食物链；分解者一般不写入捕食食物链。' },
+        { q: '生态系统中，细菌和真菌主要充当？', opts: ['分解者', '生产者', '消费者'], a: 0, exp: '它们把动植物遗体分解成无机物归还环境，是分解者；绿色植物才是生产者。' },
+        { q: '在"草→鼠→蛇→鹰"中，鹰获得能量最终来源于？', opts: ['太阳能', '蛇', '草'], a: 0, exp: '能量流动的源头是植物固定的太阳能，沿食物链逐级传递且逐级减少。' },
+        { q: '大量捕杀狼后，鹿群数量短期内会？', opts: ['先增加后减少', '一直增加', '立即减少'], a: 0, exp: '天敌减少鹿群暴增，草场超载退化后鹿群又饿死减少——说明生态调节能力有限。' },
+        { q: '有"地球之肺"之称的生态系统是？', opts: ['森林生态系统', '海洋生态系统', '沙漠生态系统'], a: 0, exp: '森林能保持水土、调节气候、制造氧气，被称为地球之肺；湿地是地球之肾。' }
+      ]
+    }
+  ]
+};
+window.QB.physics = {
+  chapters: [
+    {
+      id: 'ph1', name: '声光幻影洞', grade: '八年级上',
+      blurb: '洞里的回声与光影会骗人，别上当。',
+      cards: ['声音由物体振动产生，传播需要介质；真空不能传声。15℃空气中声速约 340 m/s。', '光的反射：三线共面，反射角等于入射角；平面镜成像是正立等大的虚像。', '光从一种介质斜射入另一种介质会发生折射；凸透镜能会聚光线、成实像（照相机）也能成虚像（放大镜）。'],
+      questions: [
+        { q: '花样游泳运动员在水下也能听到音乐，说明？', opts: ['液体能传声', '声音不需要介质', '音乐是超声波'], a: 0, exp: '声音可以通过水（液体）传播——水、空气、固体都能传声，唯独真空不能。' },
+        { q: '站在平面镜前 2 米，像到镜面的距离是？', opts: ['2 米', '4 米', '1 米'], a: 0, exp: '平面镜成像像与物到镜面距离相等，所以像也在镜后 2 米处（是虚像）。' },
+        { q: '把筷子斜插进水杯，看起来在水面处"折断"，这是光的？', opts: ['折射', '反射', '直线传播'], a: 0, exp: '光从水斜射入空气时方向偏折（折射），让人眼看到的"水下筷子"位置变浅了。' },
+        { q: '把正在响铃的闹钟放进玻璃罩，逐渐抽出罩内空气，听到的铃声会越来越小，这个实验说明？', opts: ['真空不能传声', '声音会自己消失', '闹钟坏了'], a: 0, exp: '介质（空气）越少传声越弱，推理到"真空不能传声"——这是著名的真空罩实验。' },
+        { q: '照相机拍照时，底片（感光元件）上成的是？', opts: ['倒立缩小的实像', '正立等大的虚像', '倒立放大的实像'], a: 0, exp: 'u>2f 时凸透镜成倒立缩小实像——照相机原理；投影仪才是倒立放大实像。' }
+      ]
+    },
+    {
+      id: 'ph2', name: '力与运动竞技场', grade: '八下~七年级衔接',
+      blurb: '羽毛球场就是物理实验室！',
+      cards: ['力的三要素：大小、方向、作用点，都会影响力的作用效果。', '力的作用是相互的：球拍击球的同时，球也给球拍一个反作用力。', '惯性：物体保持原来运动状态不变的性质，一切物体在任何时候都有惯性，惯性大小只与质量有关。'],
+      questions: [
+        { q: '羽毛球离开球拍后继续向前飞，是因为？', opts: ['羽毛球具有惯性', '受到向前的推力', '不受任何力'], a: 0, exp: '离拍后不再受推力，靠惯性保持原来的运动状态继续飞行（同时受重力和空气阻力）。' },
+        { q: '用相同力度击球，球飞向不同方向，说明力的作用效果与什么有关？', opts: ['力的方向', '球的颜色', '场地大小'], a: 0, exp: '大小相同、作用点相近时，方向不同效果不同——这正是力的三要素之一。' },
+        { q: '跳远运动员起跳前助跑，利用的是？', opts: ['惯性', '浮力', '弹力'], a: 0, exp: '助跑获得速度，起跳后人由于惯性继续向前运动，跳得更远。' },
+        { q: '静止在水平球桌上的球，受到的平衡力是？', opts: ['重力与支持力', '重力与球的压力', '推力与重力'], a: 0, exp: '同一物体上、大小相等方向相反且在一条直线上的重力和支持力是一对平衡力。' },
+        { q: '关于摩擦力，下列说法正确的是？', opts: ['鞋底花纹是通过增大接触面粗糙程度来增大摩擦', '摩擦力都是有害的', '冰面越滑摩擦越大'], a: 0, exp: '花纹增大粗糙程度→增大摩擦防滑；走路靠摩擦是有益摩擦；冰面光滑摩擦小才"滑"。' }
+      ]
+    },
+    {
+      id: 'ph3', name: '电与磁灯塔', grade: '九年级全一册',
+      blurb: '灯塔因电而明，解开电路谜题让它重新亮起。',
+      cards: ['电流表串联使用、电压表并联使用；家庭电路电压 220V，对人体安全电压不高于 36V。', '欧姆定律：I=U/R——导体中电流与电压成正比、与电阻成反比。', '串联电路电流处处相等、总电阻等于各电阻之和；并联电路各支路电压相等。'],
+      questions: [
+        { q: '实验室里测量电流的仪器要怎样接入电路？', opts: ['串联', '并联', '随便接'], a: 0, exp: '电流表内阻很小，必须串联在被测电路中；并联会造成短路烧坏电表。' },
+        { q: '电阻 10Ω 两端加 3V 电压，通过的电流是？', opts: ['0.3A', '3A', '30A'], a: 0, exp: '欧姆定律 I=U/R=3V÷10Ω=0.3A。' },
+        { q: '教室里一盏灯坏了，其他灯照常亮，说明教室的灯是？', opts: ['并联', '串联', '混联才可能'], a: 0, exp: '并联各支路互不影响；串联一处断开全电路都断。' },
+        { q: '家庭电路电压和人体安全电压分别是？', opts: ['220V；不高于36V', '36V；220V', '110V；不高于12V'], a: 0, exp: '我国家庭电路 220V；经验表明不高于 36V 的电压对人体才是相对安全的。' },
+        { q: '发电机工作时的能量转化是？', opts: ['机械能转化为电能', '电能转化为机械能', '内能转化为电能'], a: 0, exp: '发电机靠线圈在磁场中转动产生电（电磁感应），把机械能转化为电能；电动机相反。' }
+      ]
+    }
+  ]
+};
+
+</script>
+<script>
+/* SECTION: data-chem-hist-geo-moral 化学/历史/地理/道法 题库 */
+window.QB.chemistry = {
+  chapters: [
+    {
+      id: 'ch1', name: '元素炼金坊', grade: '九年级上',
+      blurb: '炼金坊的配方墙，背下元素符号才能配药。',
+      cards: ['元素符号：前两个字母"先大后小"，如 Cu（铜）、Mg（镁）；第一个字母大写是国际规则。', '化学变化本质特征：生成其他物质；常伴随发光、放热、变色、生成气体或沉淀等现象。', '空气成分按体积计：氮气约78%、氧气约21%、稀有气体约0.94%、二氧化碳约0.03%。'],
+      questions: [
+        { q: '下列符号表示"铜"元素的是？', opts: ['Cu', 'C', 'Co'], a: 0, exp: 'Cu 是铜；C 是碳，Co 是钴——大小写不同就是不同元素。' },
+        { q: '判断化学变化的依据是？', opts: ['有没有生成其他物质', '有没有发光发热', '颜色有没有变化'], a: 0, exp: '本质依据是生成新物质；电灯发光发热是物理变化，现象只是参考。' },
+        { q: '空气中含量最多的气体是？', opts: ['氮气', '氧气', '二氧化碳'], a: 0, exp: '氮气约占空气体积的 78%，氧气约 21%。' },
+        { q: '下列属于纯净物的是？', opts: ['蒸馏水', '河水', '洁净的空气'], a: 0, exp: '蒸馏水只含水一种物质；河水和空气都含多种物质，是混合物。' },
+        { q: '实验室用过氧化氢制氧气时，二氧化锰的作用是？', opts: ['催化作用', '提供氧气', '吸收水分'], a: 0, exp: '二氧化锰是催化剂，改变反应速率而本身质量和化学性质在反应前后不变。' }
+      ]
+    },
+    {
+      id: 'ch2', name: '反应方程式炉', grade: '九年级上~下',
+      blurb: '炉火需正确的方程式点燃。',
+      cards: ['质量守恒定律：参加反应的各物质质量总和=生成各物质质量总和；微观原因是原子种类、数目、质量都不变。', '书写化学方程式三步：写（式子）、配（平系数）、标（条件与↑↓）。', '酸+碱→盐+水叫中和反应；铁与硫酸铜溶液反应置换出铜：Fe+CuSO₄=FeSO₄+Cu。'],
+      questions: [
+        { q: '根据质量守恒定律，镁条在空气中燃烧后生成物质量应？', opts: ['大于镁条质量', '等于镁条质量', '小于镁条质量'], a: 0, exp: '参加反应的还有氧气：m(氧化镁)=m(镁)+m(氧)，所以固体质量增加。' },
+        { q: '配平：__H₂ + O₂ → __H₂O，系数依次是？', opts: ['2、1、2', '1、1、1', '2、2、2'], a: 0, exp: '2H₂+O₂=2H₂O：左右氢4氧2原子数相等。' },
+        { q: '铁钉放入硫酸铜溶液中，观察到的现象是？', opts: ['铁钉表面出现红色物质，溶液蓝色变浅', '铁钉溶解且冒大量气泡', '无任何变化'], a: 0, exp: '铁把铜置换出来附着在表面（红色），Cu²⁺减少所以蓝色变浅：Fe+CuSO₄=FeSO₄+Cu。' },
+        { q: '胃酸（盐酸）过多可服含氢氧化镁的药片，利用的是？', opts: ['中和反应', '化合反应', '分解反应'], a: 0, exp: '酸与碱反应生成盐和水，属于中和反应：Mg(OH)₂+2HCl=MgCl₂+2H₂O。' },
+        { q: '蜡烛燃烧生成二氧化碳和水，说明蜡烛组成中一定含有？', opts: ['碳元素和氢元素', '碳、氢、氧三种元素', '只有碳元素'], a: 0, exp: '由质量守恒（元素种类不变）：生成物含C、H、O，氧可能来自空气，所以蜡烛一定含C、H，可能含O。' }
+      ]
+    }
+  ]
+};
+window.QB.history = {
+  chapters: [
+    {
+      id: 'hi1', name: '远古遗迹门', grade: '七年级上',
+      blurb: '穿越回百万年前的宁夏水洞沟。',
+      cards: ['我国境内目前已确认的最早古人类是云南元谋人（约距今170万年）；北京人会用天然火并保存火种。', '河姆渡人（长江流域）种水稻、住干栏式房屋；半坡人（黄河流域）种粟、住半地穴式房屋。', '炎帝黄帝部落联盟被尊为华夏人文初祖，"华夏儿女""炎黄子孙"由此而来。'],
+      questions: [
+        { q: '在宁夏灵武发现旧石器时代遗址（水洞沟）的意义是？', opts: ['证明中华大地远古就有人类活动', '证明宁夏是古都', '发现最早的文字'], a: 0, exp: '水洞沟遗址出土大量石器骨化石，是我国最早发掘的旧石器时代遗址之一，实证远古人类在此生活。' },
+        { q: '半坡原始居民主要种植的粮食作物是？', opts: ['粟', '水稻', '玉米'], a: 0, exp: '半坡在黄河流域种粟（小米）；长江流域河姆渡种水稻；玉米是明代才传入中国。' },
+        { q: '北京人已经会？', opts: ['使用天然火并保存火种', '人工取火', '磨制石器'], a: 0, exp: '北京人使用打制石器、会使用和保存天然火；山顶洞人才掌握人工取火和磨光技术。' },
+        { q: '被称为中华民族"人文初祖"的是？', opts: ['炎帝和黄帝', '尧和舜', '大禹'], a: 0, exp: '炎黄部落联盟形成华夏族主干，所以海内外华人自称"炎黄子孙"。' },
+        { q: '我国已发现年代最早、体系较完整的文字是？', opts: ['甲骨文', '金文', '小篆'], a: 0, exp: '商朝甲骨文已经具备汉字基本结构，是已发现的中国最早成体系文字。' }
+      ]
+    },
+    {
+      id: 'hi2', name: '王朝更替塔', grade: '七年级上~下',
+      blurb: '每层塔代表一个朝代，按顺序登塔。',
+      cards: ['朝代歌线索：夏商与西周，东周分两段（春秋战国），秦统一后依次是两汉、三国两晋南北朝、隋唐、宋元明清。', '秦始皇三大巩固措施：统一文字（小篆）、统一货币（圆形方孔半两钱）、统一度量衡；并修万里长城。', '丝绸之路从长安出发经河西走廊、西域，通往中亚西亚和欧洲，是东西方贸易文化大通道。'],
+      questions: [
+        { q: '我国历史上第一个统一的多民族的封建国家是？', opts: ['秦朝', '夏朝', '汉朝'], a: 0, exp: '公元前221年秦完成统一，建立中央集权制度；夏朝是第一个王朝但不是"统一封建国家"表述。' },
+        { q: '秦统一后在全国通用的文字是？', opts: ['小篆', '甲骨文', '隶书'], a: 0, exp: '秦始皇"书同文"，以小篆作为标准文字颁行天下。' },
+        { q: '丝绸之路开辟于哪个朝代？', opts: ['西汉', '秦朝', '唐朝'], a: 0, exp: '张骞两次通西域（公元前138年、前119年）后，西汉开通丝绸之路。' },
+        { q: '把"时间轴：夏→商→西周→东周"补充完整，紧接东周之后的是？', opts: ['秦朝', '汉朝', '春秋'], a: 0, exp: '东周分春秋战国两段，公元前221年秦灭六国结束战国。' },
+        { q: '开通隋朝大运河、创立进士科的皇帝是？（提示：隋朝）', opts: ['隋炀帝', '秦始皇', '唐太宗'], a: 0, exp: '隋炀帝下令开凿贯通南北的大运河；隋朝时设进士科，标志科举制正式形成。' }
+      ]
+    },
+    {
+      id: 'hi3', name: '丝路长歌行', grade: '七年级~八年级',
+      blurb: '沿丝路走一遍：河西走廊到西域，宁夏也在通道上。',
+      cards: ['汉武帝派卫青、霍去病北击匈奴，控制河西走廊后设武威、张掖、酒泉、敦煌四郡。', '唐朝民族政策开明：文成公主入藏嫁给松赞干布，带去中原技术典籍；唐太宗被尊为"天可汗"。', '元朝设宣政院管理西藏、设澎湖巡检司管辖澎湖和琉球（今台湾），边疆制度影响至今。'],
+      questions: [
+        { q: '河西四郡"张国臂掖，以通西域"，其中"张掖"所在的走廊连接中原与？', opts: ['西域', '南海', '辽东'], a: 0, exp: '河西走廊是中原通往西域的咽喉要道，宁夏正处在这条通道的东翼。' },
+        { q: '文成公主入藏嫁给？', opts: ['松赞干布', '怀仁可汗', '皮逻阁'], a: 0, exp: '唐太宗时文成公主入藏，密切了唐蕃经济文化交流。' },
+        { q: '元朝管理全国佛教和西藏地区事务的机构是？', opts: ['宣政院', '枢密院', '御史台'], a: 0, exp: '宣政院直接统辖西藏，标志中央政府对西藏正式行使行政管辖。' },
+        { q: '古代"草原丝绸之路"经过今内蒙古、宁夏一带，主要交换的商品是？', opts: ['丝绸、茶叶与马匹、皮毛', '香蕉与椰子', '瓷器与香料只走海上'], a: 0, exp: '草原丝路是游牧与农耕地区的物资通道：中原丝绸茶叶换草原马匹皮毛。' },
+        { q: '唐朝长安城"西市"胡商云集，最能说明？', opts: ['唐代对外交流开放活跃', '唐朝只重视商业', '长安是全国唯一城市'], a: 0, exp: '胡商、胡乐、胡服涌入长安，体现盛唐开放包容的社会气象。' }
+      ]
+    }
+  ]
+};
+window.QB.geography = {
+  chapters: [
+    {
+      id: 'ge1', name: '经纬度瞭望台', grade: '七年级上',
+      blurb: '登上瞭望台，用经纬网锁定宝藏坐标。',
+      cards: ['经线连接南北两极、长度都相等、指示南北；纬线互相平行、赤道最长、指示东西。', '0°经线（本初子午线）通过英国格林尼治；赤道把地球分为南北半球。', '低纬0°-30°、中纬30°-60°、高纬60°-90°；银川约位于北纬38°，属中纬度北温带。'],
+      questions: [
+        { q: '地球上最长的纬线是？', opts: ['赤道', '北回归线', '本初子午线'], a: 0, exp: '赤道约4万千米，是最长的纬线圈；本初子午线是经线。' },
+        { q: '经线指示的方向是？', opts: ['南北', '东西', '东北'], a: 0, exp: '经线连接南北两极指示南北方向；纬线才指示东西。' },
+        { q: '银川（约38°N，106°E）位于？', opts: ['北半球、东半球、中纬度', '南半球、西半球', '北半球、高纬度'], a: 0, exp: '北纬=北半球；20°W向东160°E为东半球，106°E在内；30°-60°是中纬度。' },
+        { q: '本初子午线的度数是？', opts: ['0°经线', '0°纬线', '180°纬线'], a: 0, exp: '0°经线即本初子午线；0°纬线是赤道，别混淆。' },
+        { q: '地球自转一周的时间约是？', opts: ['一天（24小时）', '一年', '一个月'], a: 0, exp: '自转周期约24小时产生昼夜更替；公转一年产生四季。' }
+      ]
+    },
+    {
+      id: 'ge2', name: '家乡山川图', grade: '七年级上~下',
+      blurb: '放大宁夏地图：贺兰山、黄河、沙坡头都在考题里。',
+      cards: ['黄河在宁夏流经约397千米，冲积出"塞上江南"宁夏平原，引黄灌溉历史悠久。', '贺兰山是我国一条重要地理分界线：阻挡冬季西北寒流与腾格里沙漠东移，东侧是宁夏平原。', '宁夏气候干旱、日照充足、昼夜温差大，所以枸杞、甘草品质好（糖分积累多）。'],
+      questions: [
+        { q: '宁夏平原被誉为"塞上江南"，主要得益于？', opts: ['黄河提供灌溉水源', '降水特别丰富', '靠近海洋'], a: 0, exp: '宁夏深居内陆气候干旱，正是引黄河水灌溉才形成沃野千里的粮仓。' },
+        { q: '贺兰山对宁夏平原的作用包括？', opts: ['削弱冬季风、阻挡沙漠东移', '增加台风降雨', '提高气温'], a: 0, exp: '贺兰山像一道屏障，减弱西北寒风并挡住腾格里沙漠，山前形成绿洲。' },
+        { q: '宁夏枸杞品质优良的气候原因主要是？', opts: ['光照充足、昼夜温差大', '全年湿润', '冬季漫长'], a: 0, exp: '日照强光合足，昼夜温差大有利于糖分和养分积累——西北瓜果甜同理。' },
+        { q: '沙坡头治沙工程举世闻名，使用的传统固沙方法是？', opts: ['草方格沙障', '浇筑水泥', '大量移栽热带树种'], a: 0, exp: '用麦草扎成方格埋入沙中固定流沙，再配合植树种草，被称为"中国魔方"。' },
+        { q: '我国夏季气温最低的地方出现在青藏高原，原因是？', opts: ['海拔高气温低', '纬度太高', '离海太远'], a: 0, exp: '海拔每升高约100米气温下降约0.6℃，青藏高原平均4000米以上所以最凉快。' }
+      ]
+    },
+    {
+      id: 'ge3', name: '地球村环游', grade: '七年级下~八年级',
+      blurb: '走出家门看世界：大洲大洋、气候与区域。',
+      cards: ['七大洲按面积从大到小：亚非北南美、南极欧大洋；四大洋最大的是太平洋。', '亚洲气候特点：复杂多样、季风气候显著、大陆性气候分布广；河流多发源于中部高原呈放射状分流。', '中东地区长期热点的根源之一：石油资源丰富（波斯湾沿岸）、水资源匮乏、地处三洲五海之地。'],
+      questions: [
+        { q: '世界上面积最大的大洲是？', opts: ['亚洲', '非洲', '北美洲'], a: 0, exp: '亚洲约4400万平方千米，"亚非北南美、南极欧大洋"顺口溜记顺序。' },
+        { q: '宁夏银川所在的时区属于？', opts: ['东八区', '西五区', '中时区'], a: 0, exp: '我国统一使用北京时间（东八区区时），银川虽在西边也用它。' },
+        { q: '亚洲河流多呈放射状流向周边海洋，说明亚洲地势？', opts: ['中部高、四周低', '四周高、中部低', '东高西低'], a: 0, exp: '水往低处流：中部青藏高原高耸，大河向四方奔流入海。' },
+        { q: '被三大洲环绕、石油最集中的海湾是？', opts: ['波斯湾', '墨西哥湾', '比斯开湾'], a: 0, exp: '波斯湾沿岸集中了世界最大石油储量，地处亚欧非交界。' },
+        { q: '日本多火山地震的原因是位于？', opts: ['板块交界处（环太平洋地带）', '大陆内部', '赤道附近'], a: 0, exp: '亚欧板块与太平洋板块碰撞挤压地带地壳活跃；我国西南、台湾同理。' }
+      ]
+    }
+  ]
+};
+window.QB.moral = {
+  chapters: [
+    {
+      id: 'mo1', name: '认识自我森林', grade: '七年级上',
+      blurb: '森林里住着不同的"自我"，找到成长的方向。',
+      cards: ['正确认识自己：通过自我评价和他人的评价两条路，既看优点也接纳不足。', '学习点亮生命：中学阶段学习不仅是知识，还包括学会做人、做事；学习需要自觉主动的态度。', '做更好的自己：扬长避短、主动改正缺点、不断激发潜能。'],
+      questions: [
+        { q: '"以人为镜，可以明得失"说明认识自己可以通过？', opts: ['他人的评价', '照镜子', '死记硬背'], a: 0, exp: '他人评价是我们认识自己的一面镜子，要重视但也要理性分析、不盲从。' },
+        { q: '小米休学两年后重返校园，觉得跟不上很沮丧。你的正确看法是？', opts: ['用成长的眼光看待自己，每一步积累都有意义', '证明自己不行就放弃', '只和天才比较'], a: 0, exp: '每个人成长节奏不同；接纳现状、制定小目标、进步一点点就是做更好的自己。' },
+        { q: '下列属于"激发潜能"的正确做法是？', opts: ['广泛参与实践活动、专注自己热爱的领域', '整天幻想不行动', '只做已经会的事'], a: 0, exp: '在实践中发现兴趣、坚持练习（如坚持打球训练），潜能才能被唤醒。' },
+        { q: '关于"学习"，理解正确的是？', opts: ['学习伴随一生，既包括知识也包括能力与品格', '学习只是为了考试', '离开学校就不用学习'], a: 0, exp: '学习没有终点，终身学习是适应社会发展的必需。' },
+        { q: '同学说"你的跳绳进步好快"，这属于认识途径中的？', opts: ['他人评价', '自我评价', '生理测量'], a: 0, exp: '来自同学老师家长的评价属于他人评价，帮我们更客观地看到自己的变化。' }
+      ]
+    },
+    {
+      id: 'mo2', name: '友谊与师长驿站', grade: '七年级上~下',
+      blurb: '驿站里住着朋友与老师，学会相处之道。',
+      cards: ['友谊的特质：亲密、平等双向；友谊不是一成不变的，也要讲原则，不能以牺牲原则换取"哥们义气"。', '与老师相处：尊重不同风格的老师；被误解时选合适时机坦诚沟通；正确对待老师的表扬与批评。', '孝亲敬长是中华民族传统美德，也是每个中国公民的法律义务（成年子女有赡养扶助父母的义务）。'],
+      questions: [
+        { q: '好朋友让你考试时给他传答案，你应该？', opts: ['拒绝并在考后帮他补习', '照做因为讲义气', '大声告诉全班'], a: 0, exp: '友谊不能没有原则；帮他补习既守住了诚信也维护了友谊。' },
+        { q: '老师误解批评了你，最好的处理方式是？', opts: ['课后找老师冷静说明情况', '当场顶撞老师', '从此讨厌这门课'], a: 0, exp: '尊重老师不等于不能沟通；选合适场合坦诚交流，能化解误会。' },
+        { q: '"教学相长"的意思是？', opts: ['师生彼此陪伴、共同成长', '老师教学生、学生不用回应', '学生比老师懂得多'], a: 0, exp: '老师的引领促进我们成长，我们的反馈也推动老师改进教学。' },
+        { q: '网上认识的朋友约你周末独自见面，你应该？', opts: ['提高警惕，把情况告诉家长并拒绝单独赴约', '马上赴约显得大方', '把家庭住址发给对方'], a: 0, exp: '网上交友要有自我保护意识：不轻易见面、不泄露隐私、征得家长同意。' },
+        { q: '下列能体现"孝亲敬长"日常做法的是？', opts: ['主动分担家务、耐心听父母说话', '对父母的要求一律顶嘴', '自己的事情全推给父母'], a: 0, exp: '孝敬在点滴：分担家务、关心健康、理解体谅，从"小事"做起。' }
+      ]
+    },
+    {
+      id: 'mo3', name: '法律规则城堡', grade: '七年级下~八年级',
+      blurb: '城堡的护城河是法律，规则守护每个人的权利。',
+      cards: ['法律三大特征：由国家制定或认可、靠国家强制力保证实施（最主要特征）、对全体社会成员具有普遍约束力。', '未成年人保护六道防线：家庭、学校、社会、网络、政府、司法保护。', '预防犯罪：珍惜美好生活，认清犯罪危害，杜绝不良行为（如旷课、欺凌），从小事做起防微杜渐。'],
+      questions: [
+        { q: '法律区别于道德的最主要特征是？', opts: ['靠国家强制力保证实施', '靠舆论约束', '写在书本里'], a: 0, exp: '法律由国家强制力（警察法庭监狱）保证实施；道德靠内心信念和社会舆论。' },
+        { q: '网吧老板允许12岁的小雪进入营业性网吧，违反了？', opts: ['社会保护（网络保护）的相关规定', '交通规则', '环境保护法'], a: 0, exp: '未成年人保护法禁止营业性网吧向未成年人开放，这属于社会保护义务。' },
+        { q: '同学被高年级学生勒索零花钱，正确的做法是？', opts: ['及时告诉老师和家长，必要时报警', '忍气吞声', '约人去报复对方'], a: 0, exp: '要善于依法维护权利，报复会以暴制暴让自己也违法。' },
+        { q: '"勿以恶小而为之"启示我们预防犯罪要？', opts: ['杜绝不良行为，防微杜渐', '只要不犯大错就行', '等长大自然变好'], a: 0, exp: '许多犯罪是从旷课、小偷小摸等不良行为演变来的，要走好每一步。' },
+        { q: '宪法与我们每个人的关系是？', opts: ['宪法是根本法，规定公民基本权利与义务，与我们一生息息相关', '宪法只约束国家领导人', '小孩与宪法无关'], a: 0, exp: '从出生起宪法就保障我们的受教育权等权利，是公民权利的保障书。' }
+      ]
+    }
+  ]
+};
+
+</script>
+<script>
+/* SECTION: data-meta 科目元信息 + 名师课程卡数据
+   课程链接原则：只收录本次检索工具结果中逐字出现的 URL；
+   其余老师为"搜索跳转式"——给出 bilibili 搜索结果页直达（站内检索老师名），并在卡片注明进入后认准认证账号。 */
+window.META = {
+  subjects: [
+    { id: 'chinese',  name: '语文', icon: '📜', region: '诗词古堡',   color: '#b8443c', desc: '字词·古诗·阅读·写作，冒险者的语言魔法', order: 1 },
+    { id: 'math',     name: '数学', icon: '🗝️', region: '机关峡谷',   color: '#c98a2d', desc: '分数·方程·图形，解开遗迹的数值密码', order: 2 },
+    { id: 'english',  name: '英语', icon: '⚓', region: '单词海港',   color: '#2e7d8c', desc: '音标·语法·情景词，驶向世界航线的通行证', order: 3 },
+    { id: 'biology',  name: '生物', icon: '🌿', region: '生命雨林',   color: '#3f7d3a', desc: '细胞·人体·生态，观察雨林的生命引擎', order: 4 },
+    { id: 'physics',  name: '物理', icon: '⚡', region: '光影回廊',   color: '#4457a6', desc: '声光力电，回廊里的隐形规则', order: 5 },
+    { id: 'chemistry',name: '化学', icon: '⚗️', region: '炼金塔',     color: '#7a4fa3', desc: '元素·反应，塔中的变形魔法', order: 6 },
+    { id: 'history',  name: '历史', icon: '🏺', region: '时光遗迹',   color: '#8c6239', desc: '从水洞沟到丝绸之路，走过时间走廊', order: 7 },
+    { id: 'geography',name: '地理', icon: '🧭', region: '山海瞭望台', color: '#2b7a5e', desc: '经纬·家乡·世界，绘制环球藏宝图', order: 8 },
+    { id: 'moral',    name: '道德与法治', icon: '🛡️', region: '规则城堡', color: '#a0672a', desc: '自我·友谊·法律，骑士的精神守则', order: 9 }
+  ]
+};
+
+/* 课程卡：url 来源标注 —— direct=检索结果中逐字出现的链接；search=站内搜索跳转页 */
+window.COURSES = {
+  chinese: [
+    { teacher: '梓墨说语文', platform: 'B站', grade: '小学高年级~初中', focus: '字词·文言文·阅读理解系统课，粉丝超百万的"语文宝藏老师"', url: 'https://search.bilibili.com/all?keyword=%E6%A2%93%E5%A2%A8%E8%AF%B4%E8%AF%AD%E6%96%87', type: 'search', tip: '认准简介含"用简单的方式学习系统的语文"的认证号' },
+    { teacher: '学过石油的语文老师', platform: 'B站', grade: '初中语文', focus: '文言文、阅读、作文素材一站式讲解，干货充足', url: 'https://search.bilibili.com/all?keyword=%E5%AD%A6%E8%BF%87%E7%9F%B3%E6%B2%B9%E7%9A%84%E8%AF%AD%E6%96%87%E8%80%81%E5%B8%88', type: 'search', tip: '搜名字进主页看"合集"区最成体系' },
+    { teacher: '初中语文studio', platform: 'B站', grade: '初中语文', focus: '讲课利索、分析透彻、紧贴考情，适合冲高分', url: 'https://search.bilibili.com/all?keyword=%E5%88%9D%E4%B8%AD%E8%AF%AD%E6%96%87studio', type: 'search', tip: 'B站直接搜索账号名' },
+    { teacher: '北大白马语文小课堂', platform: 'B站', grade: '五~六年级', focus: '写作拔高与素材拓展，适合小升初阶段', url: 'https://search.bilibili.com/all?keyword=%E5%8C%97%E5%A4%A7%E7%99%BD%E9%A9%AC%E8%AF%AD%E6%96%87', type: 'search', tip: '搜"北大白马老师"也能找到' }
+  ],
+  math: [
+    { teacher: '数学微课帮', platform: 'B站', grade: '七~九年级', focus: '上海一线数学老师，按人教版章节逐课精讲，初一全册播放2700万+', url: 'https://search.bilibili.com/all?keyword=%E6%95%B0%E5%AD%A6%E5%BE%AE%E8%AF%BE%E5%B8%AE', type: 'search', tip: 'bilibili 知名UP主认证号；课程按年级分合集' },
+    { teacher: '一点老师', platform: 'B站', grade: '七~八年级', focus: '紧贴人教版章节，从概念到课后习题几乎不跳步，适合补基础', url: 'https://search.bilibili.com/all?keyword=%E4%B8%80%E7%82%B9%E8%80%81%E5%B8%88', type: 'search', tip: '粉丝超160万的认证号，理化生也有' },
+    { teacher: '洋葱学园（洋葱数学）', platform: 'B站', grade: '三~八年级', focus: '动画讲透每个知识点，几分钟一个，"无痛预习"首选', url: 'https://search.bilibili.com/all?keyword=%E6%B4%8B%E8%91%B1%E5%AD%A6%E9%99%A2%20%E6%95%B0%E5%AD%A6', type: 'search', tip: '看官方号的同步动画合集' },
+    { teacher: '清北学长李狗蛋', platform: 'B站', grade: '一~六年级', focus: '人教版1~6年级上下册同步精讲合集，板书推导不跳步', url: 'https://search.bilibili.com/all?keyword=%E6%B8%85%E5%8C%97%E5%AD%A6%E9%95%BF%E6%9D%8E%E7%8B%97%E8%9B%8B', type: 'search', tip: '主页按课本目录分好合集' },
+    { teacher: '数学林老师', platform: 'B站', grade: '三~六年级', focus: '每条8~15分钟专讲一类题型，把思考过程讲出来，适合补漏洞', url: 'https://search.bilibili.com/all?keyword=%E6%95%B0%E5%AD%A6%E6%9E%97%E8%80%81%E5%B8%88', type: 'search', tip: '哪里不会搜对应专题即可' }
+  ],
+  english: [
+    { teacher: '英语兔', platform: 'B站', grade: '五年级起~终身', focus: 'B站英语顶流（千万粉），免费音标课+语法体系精讲，被称"最适合中国人体质的英语老师"', url: 'https://space.bilibili.com/483162496', type: 'direct', tip: '个人空间直达；先看收藏夹里的音标与语法合集' },
+    { teacher: '英语的平行世界', platform: 'B站', grade: '七~九年级', focus: '零基础语法体系，逻辑讲解透彻，长难句拆解出色', url: 'https://search.bilibili.com/all?keyword=%E8%8B%B1%E8%AF%AD%E7%9A%84%E5%B9%B3%E8%A1%8C%E4%B8%96%E7%95%8C', type: 'search', tip: '粉丝数百万，按合集顺序学' },
+    { teacher: '英语盖老师', platform: 'B站', grade: '七~九年级', focus: '同济大学出身、13年教龄，人教/外研等四版本课本解读+1600词领背', url: 'https://search.bilibili.com/all?keyword=%E8%8B%B1%E8%AF%AD%E7%9B%96%E8%80%81%E5%B8%88', type: 'search', tip: 'bilibili 知名UP主认证号' },
+    { teacher: 'Wendy英语课堂', platform: 'B站', grade: '三~六年级（人教版）', focus: '逐题逐词精讲人教版课内英语，适合补课本、预习新课', url: 'https://search.bilibili.com/all?keyword=Wendy%E8%8B%B1%E8%AF%AD%E8%AF%BE%E5%A0%82', type: 'search', tip: '认准人教版同步系列' }
+  ],
+  biology: [
+    { teacher: '林旭生物讲堂', platform: 'B站', grade: '七~八年级', focus: '同步课程完整、重点标注清晰，会考复习友好', url: 'https://search.bilibili.com/all?keyword=%E6%9E%97%E6%97%AD%E7%94%9F%E7%89%A9%E8%AE%B2%E5%A0%82', type: 'search', tip: '按章节合集系统看' },
+    { teacher: '火花学院', platform: 'B站', grade: '七~八年级', focus: '科普动画式教学，把细胞、生理过程可视化，趣味性强', url: 'https://search.bilibili.com/all?keyword=%E7%81%AB%E8%8A%B1%E5%AD%A6%E9%99%A2%20%E7%94%9F%E7%89%A9', type: 'search', tip: '适合刚接触生物时建立兴趣' },
+    { teacher: 'Anne生物', platform: 'B站', grade: '七~八年级', focus: '分章节精讲+中考会考冲刺，实验探究题模板总结好', url: 'https://search.bilibili.com/all?keyword=Anne%E7%94%9F%E7%89%A9', type: 'search', tip: '基础过一遍后再看提分更快' }
+  ],
+  physics: [
+    { teacher: '于总CEO', platform: 'B站', grade: '八~九年级', focus: '初中物理顶流（约400万粉），完全同步人教版八、九年级教材，"看这个合集就够了"系列', url: 'https://search.bilibili.com/all?keyword=%E4%BA%8E%E6%80%BBCEO%20%E5%88%9D%E4%B8%AD%E7%89%A9%E7%90%86', type: 'search', tip: '八上/八下/九全分合集，按课本顺序跟' },
+    { teacher: '黄夫人', platform: 'B站', grade: '八~九年级', focus: '节奏舒缓、专治基础薄弱，物理概念从头夯实', url: 'https://search.bilibili.com/all?keyword=%E9%BB%84%E5%A4%AB%E4%BA%BA%20%E7%89%A9%E7%90%86', type: 'search', tip: '2023百大UP主认证号' },
+    { teacher: '不刷题的吴姥姥', platform: 'B站', grade: '小学高年级~初中', focus: '同济大学物理教授用铁片、硬币做实验讲原理，培养物理直觉', url: 'https://search.bilibili.com/all?keyword=%E5%90%B4%E5%A7%A5%E5%A7%A7%E8%AF%95%E9%AA%8C', type: 'search', tip: '畏难先看这个提起兴趣' }
+  ],
+  chemistry: [
+    { teacher: '清越姐姐的化学课', platform: 'B站', grade: '九年级', focus: '细致讲方程式与中考基础考点，适合零基础稳步入门', url: 'https://search.bilibili.com/all?keyword=%E6%B8%85%E8%B6%8A%E5%A7%90%E5%A7%90%E7%9A%84%E5%8C%96%E5%AD%A6%E8%AF%BE', type: 'search', tip: '跟课本顺序，一节课一个考点' },
+    { teacher: '化学超人', platform: 'B站', grade: '九年级', focus: '粉丝超190万，体系最完整之一，归纳易错题型', url: 'https://search.bilibili.com/all?keyword=%E5%8C%96%E5%AD%A6%E8%B6%85%E4%BA%BA', type: 'search', tip: '同步课+中考复习两个阶段都有' },
+    { teacher: '真凤舞九天（疯狂化学）', platform: 'B站', grade: '小学高年级~九年级', focus: '《疯狂化学》实验科普系列播放量三千多万，先感受化学之美', url: 'https://search.bilibili.com/all?keyword=%E7%96%AF%E7%8B%82%E5%8C%96%E5%AD%A6%20%E7%9C%9F%E5%87%A4%E8%88%9E%E4%B9%9D%E5%A4%A9', type: 'search', tip: '学元素前的兴趣启蒙片单' }
+  ],
+  history: [
+    { teacher: '讲历史的张老师', platform: 'B站', grade: '七~八年级', focus: '按课本章节逐课精讲、时间线清晰、语言生动，适合打基础', url: 'https://search.bilibili.com/all?keyword=%E8%AE%B2%E5%8E%86%E5%8F%B2%E7%9A%84%E5%BC%A0%E8%80%81%E5%B8%88', type: 'search', tip: '初一初二跟这位最稳' },
+    { teacher: '历史老师定哥', platform: 'B站', grade: '八~九年级', focus: '口诀+思维导图梳理事件因果，答题模板齐全', url: 'https://search.bilibili.com/all?keyword=%E5%8E%86%E5%8F%B2%E8%80%81%E5%B8%88%E5%AE%9A%E5%93%A5', type: 'search', tip: '有基础后用来搭框架' }
+  ],
+  geography: [
+    { teacher: '岚如姐姐讲地理', platform: 'B站', grade: '七~八年级', focus: '紧贴人教版教材，温柔细致拆解经纬度、等高线难点', url: 'https://search.bilibili.com/all?keyword=%E5%B2%9A%E5%A6%82%E5%A7%90%E5%A7%90%E8%AE%B2%E5%9C%B0%E7%90%86', type: 'search', tip: '同步预习复习两用' },
+    { teacher: '地理安迎', platform: 'B站', grade: '七~八年级', focus: '精讲读图技巧，攻克气候、经纬网难点（北京名师）', url: 'https://search.bilibili.com/all?keyword=%E5%9C%B0%E7%90%86%E5%AE%89%E8%BF%8E', type: 'search', tip: '不会看图时先看她' }
+  ],
+  moral: [
+    { teacher: '咕噜咕噜（道法）', platform: 'B站', grade: '七~八年级', focus: '思维导图整理考点、方便背诵，复习一目了然', url: 'https://search.bilibili.com/all?keyword=%E5%92%95%E5%99%9C%E5%92%95%E5%99%9C%20%E9%81%93%E5%BE%B7%E4%B8%8E%E6%B3%95%E6%B2%BB', type: 'search', tip: '跟课本框架梳理用' },
+    { teacher: '初中政治李老师', platform: 'B站', grade: '七~八年级', focus: '拆解材料分析题答题逻辑，大题拿分技巧', url: 'https://search.bilibili.com/all?keyword=%E5%88%9D%E4%B8%AD%E6%94%BF%E6%B2%BB%E6%9D%8E%E8%80%81%E5%B8%88', type: 'search', tip: '背完知识点后学答题' }
+  ]
+};
+
+/* 跨科彩蛋课程（抖音直链，均来自检索结果） */
+window.COURSES.bonus = [
+  { teacher: '初中九科免费网课合集（抖音盘点）', platform: '抖音', grade: '全初中', focus: '一条视频盘完语数英物化生政史地 B站宝藏老师', url: 'https://www.douyin.com/video/7593329136782953070', type: 'direct', tip: '看完按科目去B站追对应老师' },
+  { teacher: 'B站语数英上分攻略（抖音盘点）', platform: '抖音', grade: '小学~初中', focus: '小学全科免费课大公开：数学、英语、语文分段推荐', url: 'https://www.douyin.com/video/7707612138818309411', type: 'direct', tip: '含小学阶段资源清单' },
+  { teacher: '初中英语网课红榜（抖音盘点）', platform: '抖音', grade: '初中英语', focus: '英语兔/平行世界等账号横评', url: 'https://www.douyin.com/video/7663097981927370734', type: 'direct', tip: '选英语老师前参考' },
+  { teacher: '初中语文免费名师盘点（抖音）', platform: '抖音', grade: '初中语文', focus: '作文、阅读、文言文分段老师推荐', url: 'https://www.douyin.com/video/7699655572530312570', type: 'direct', tip: '按丢分模块找老师' }
+];
+
+/* 冒险知识卡（图鉴）：剧情碎片 */
+window.STORY = {
+  intro: '探险家少女"小鸢"为找回失踪的查理九世探秘社社长——一只会写摩尔斯电码的狗"墨多多"，循着一本《冒险者手册》闯入九座知识秘境。每掌握一个知识点，地图就亮起一格；集齐九座秘境徽章，墨多多就会在终章的灯塔下等她。',
+  chapterTips: {
+    cn1: '古碑上的字，是前人留下的求救信号。', cn2: '诗魂测试你，其实是想有人读懂它们。', cn3: '迷宫每一道门都写着：读懂我，才能过去。', cn4: '神笔不写字，只写"会讲故事的心"。',
+    ma1: '峡谷的吊桥由分数搭成，算错一步就晃动。', ma2: '金矿的密码是等值变换：0.25 和 1/4 是同一把钥匙。', ma3: '冰原的温度计掉进了负数区。', ma4: '密室机关：方程是钥匙，图形是地图。',
+    en1: '字母塔用声音开门，读音就是咒语。', en2: '主谓一致是护城河的桥板，一块都不能错。', en3: '船票上印着单词，攒够才能起航。',
+    bi1: '缩小一万倍，细胞是座不睡觉的城市。', bi2: '人体工厂昼夜运转，心脏是最敬业的泵。', bi3: '绿洲里每根草都连着整条食物链。',
+    ph1: '光影会骗眼睛，物理教你拆穿。', ph2: '球场即实验室：每一拍都是力学。', ph3: '灯塔熄灭百年，等一个懂电路的人。',
+    ch1: '炼金坊的墙上是元素周期表的残页。', ch2: '方程式必须配平——这是炼金术的铁律。',
+    hi1: '遗迹最底层埋着百万年前的篝火。', hi2: '登塔顺序=朝代顺序，一步都不能乱。', hi3: '驼铃还在响，丝路从未断流。',
+    ge1: '瞭望台能看见整张地球坐标系。', ge2: '这一站：家乡宁夏。贺兰山与黄河都在考卷上。', ge3: '环球藏宝图最后一块拼图。',
+    mo1: '成长森林：先认识自己，再认识世界。', mo2: '驿站守则：朋友与老师都是同行者。', mo3: '城堡护城河的名字叫法律。'
+  }
+};
+
+/* 羽毛球教练问答（休息彩蛋） */
+window.BADMINTON = [
+  { q: '标准羽毛球场地长度是？', opts: ['13.4米', '11米', '15.6米'], a: 0, exp: '羽毛球场长13.4米、宽6.1米，网中央高1.524米——下次去球馆可以数数地砖验证。' },
+  { q: '发球时球应击中拍子的哪个部位最省力？', opts: ['甜区（拍面中心略偏上）', '拍框边缘', '拍杆'], a: 0, exp: '拍面中心"甜区"击球力量传递最好、震动最小——这和物理的杠杆与振动知识相通。' },
+  { q: '正手发高远球时，球应落在对方场地的？', opts: ['后场底线附近', '前网附近', '随便哪里'], a: 0, exp: '高远球又高又远逼对手退到底线，打乱对方节奏。' },
+  { q: '单打发球区是"窄长"，双打是"宽短"，对吗？', opts: ['对', '不对，完全一样', '说反了'], a: 0, exp: '双打后发球线比单打前移，前发球线两者相同——记住"单打窄长、双打宽短"。' },
+  { q: '运动后拉伸的最佳时机是？', opts: ['运动结束后趁身体发热时', '第二天早上', '不用拉伸'], a: 0, exp: '运动后静态拉伸能缓解肌肉紧张、促进恢复——生物课上学过的肌肉常识。' }
+];
+
+</script>
+<script>
+/* SECTION: data-exams 宁夏真题周考题库
+   来源：2025/2024 宁夏回族自治区中考统一卷 + 2021-2023 银川/石嘴山/固原/灵武小升初真题（网络公开卷，凭回忆与OCR复原，图形题已改写为文字版）
+   每题 tag 标注出处，grade='zk'中考/'xsch'小升初。待用户核对后如个别题有误将替换或删除。 */
+window.EXAM_BANK = [
+/* ---- 中考数学 ---- */
+{id:'M1',sub:'math',grade:'zk',tag:'2025宁夏中考·T1改编(原卷为数轴图)',q:'数轴上一点 A 位于 -1 与 0 之间，点 A 表示的数可能是？',opts:['-1.5','-1/2','1/2','1'],a:1,exp:'-1 与 0 之间的数是负分数，-1/2=-0.5 符合；原卷答案为 B。'},
+{id:'M2',sub:'math',grade:'zk',tag:'2025宁夏中考·T5《九章算术》合伙买羊',q:'有人合伙买羊：每人出 5 钱，还差 45 钱；每人出 7 钱，还差 3 钱。设合伙 x 人、羊价 y 钱，正确的方程组是？',opts:['5x-45=y, 7x-3=y','5x+45=y, 7x-3=y','5x+45=y, 7x+3=y','5x-45=y, 7x+3=y'],a:1,exp:'每人出5钱总钱数5x比羊价少45 → 5x+45=y；每人出7钱差3 → 7x+3=y。解得 x=21，y=150。'},
+{id:'M3',sub:'math',grade:'zk',tag:'2025宁夏中考·T6',q:'下列判断正确的是？',opts:['若点 P(a,b) 关于 x 轴的对称点在第二象限，则 b<0','夜晚走向路灯，人在地面上影长由短变长','4 的平方根是 2','过一点有且只有一条直线与已知直线垂直'],a:0,exp:'P 关于x轴对称点为(a,-b)在第二象限 → -b>0 → b<0 正确。影长应变短；4的平方根是±2；须强调"在同一平面内"。'},
+{id:'M4',sub:'math',grade:'zk',tag:'2025宁夏中考·T9',q:'计算：³√27 = ？',opts:['3','±3','9','81'],a:0,exp:'因为 3³=27，所以 27 的立方根是 3（立方根只有一个）。'},
+{id:'M5',sub:'math',grade:'zk',tag:'2025宁夏中考·T13改编',q:'⊙O 是 △ABC 的内切圆，∠A=54°，则 ∠BOC=？',opts:['117°','123°','127°','144°'],a:0,exp:'内心是两角平分线交点：∠BOC=180°-(∠ABC+∠ACB)/2=180°-(180°-54°)/2=117°。'},
+{id:'M6',sub:'math',grade:'zk',tag:'2025宁夏中考·T15改编',q:'机器人从某点出发直行 n 步后右转 15°，再直行 n 步再右转 15°……第一次回到出发点时，它一共转了多少个弯？',opts:['15个','18个','24个','30个'],a:2,exp:'转一圈外角和 360°，360÷15=24，所以转 24 次弯回到原点（走了24段）。'},
+/* ---- 小升初数学 ---- */
+{id:'X1',sub:'math',grade:'xsch',tag:'2022宁夏银川·小升初真题',q:'仓库原有水泥 a 吨，每天用去 b 吨，用了一周（7天）后还剩多少吨？',opts:['a-7b','a-b','7a-b','7b-a'],a:0,exp:'用去 7×b=7b 吨，剩 a-7b 吨。先表示"用去的吨数"是解题关键。'},
+{id:'X2',sub:'math',grade:'xsch',tag:'2021宁夏石嘴山·小升初真题',q:'每套原价 a 元的衣服降价 20% 出售，现价是？',opts:['20%a','80%a','120%a','a-20'],a:1,exp:'现价=原价×(1-20%)=80%a=0.8a 元。'},
+{id:'X3',sub:'math',grade:'xsch',tag:'2017宁夏固原·小升初真题',q:'当 x=3 时，关于 x² 与 2x，下列说法正确的是？',opts:['x²>2x','x²<2x','x²=2x','无法比较'],a:0,exp:'x²=3×3=9（两个x相乘），2x=6（x的2倍），9>6。两者意义不同。'},
+{id:'X4',sub:'math',grade:'xsch',tag:'2022宁夏银川·小升初真题',q:'解方程：0.4x=3.6，x=？',opts:['0.9','9','14.4','90'],a:1,exp:'两边同除以0.4：x=3.6÷0.4=9。'},
+{id:'X5',sub:'math',grade:'xsch',tag:'2023宁夏银川灵武市·小升初真题',q:'直线上有 3/4、-1/4、40%、-1.4 四个点，最接近 0 的点是？',opts:['3/4','-1/4','40%','-1.4'],a:1,exp:'比绝对值：|−1/4|=0.25 最小（3/4=0.75，40%=0.4，1.4），所以 -1/4 最接近0。'},
+{id:'X6',sub:'math',grade:'xsch',tag:'2023宁夏银川灵武市·小升初真题',q:'x 是不为 0 的自然数，下面计算结果一定是偶数的是？',opts:['2022+x','2022-x','2022x','2022÷x'],a:2,exp:'偶数×任何整数=偶数，2022x 必为偶数；加减结果随 x 奇偶变化，除法可能不是整数。'},
+{id:'X7',sub:'math',grade:'xsch',tag:'2023宁夏银川灵武市·小升初真题',q:'淘气家和奇思家相距 2800 米，两人同时从家出发相向而行，淘气每分走 75 米，奇思每分走 65 米，几分钟后相遇？',opts:['10分钟','18分钟','20分钟','28分钟'],a:2,exp:'相遇时间=路程÷速度和=2800÷(75+65)=2800÷140=20 分钟。'},
+{id:'X8',sub:'math',grade:'xsch',tag:'2023宁夏银川灵武市·小升初真题',q:'调制 420 克蜂蜜水，蜂蜜和水按 1:5 调配，需要水多少克？',opts:['70克','350克','84克','210克'],a:1,exp:'共 6 份，每份 420÷6=70 克，水占 5 份=350 克。'},
+{id:'X9',sub:'math',grade:'xsch',tag:'2023宁夏银川·小升初复习卷',q:'车轮的直径一定，行驶的路程和车轮的转数？',opts:['成正比例','成反比例','不成比例'],a:0,exp:'路程=周长×转数，直径一定则周长一定，路程÷转数=定值，成正比例。'},
+{id:'X10',sub:'math',grade:'xsch',tag:'2023宁夏银川·小升初复习卷',q:'一个数减去 4.4 与 5 的积，差是 16，这个数是？',opts:['38','22','12','36'],a:0,exp:'4.4×5=22，被减数=差+减数=16+22=38。'},
+/* ---- 中考语文 ---- */
+{id:'C1',sub:'chinese',grade:'zk',tag:'2025宁夏中考·对联题',q:'王文治拟联：上联"得好友来＿＿"，下联"有奇书读胜看花"。填入最恰当的是？',opts:['沐春风','如对月','共品茗'],a:1,exp:'"如对月"与"胜看花"结构相称、词性相同，意境清雅，且"月"为仄声符合仄起平收。'},
+{id:'C2',sub:'chinese',grade:'zk',tag:'2025宁夏中考·小满语段',q:'"月满则亏，水满则溢"，将满未满的"小满"状态刚刚好。填入文中横线处最恰当的成语是？',opts:['谦虚谨慎','适可而止','满招损，谦受益','可望而不可即'],a:2,exp:'段落核心是"满则亏"，与"满招损，谦受益"内涵一致。'},
+{id:'C3',sub:'chinese',grade:'zk',tag:'2025宁夏中考·语境默写',q:'李白《行路难（其一）》中表达"追求未来的勇气"的句子是？',opts:['长风破浪会有时，直挂云帆济沧海','安得广厦千万间，大庇天下寒士俱欢颜','人有悲欢离合，月有阴晴圆缺','了却君王天下事，赢得生前身后名'],a:0,exp:'A李白自信豁达；B杜甫忧民；C苏轼悟聚散；D辛弃疾报国。'},
+{id:'C4',sub:'chinese',grade:'zk',tag:'2025宁夏中考·病句修改',q:'"小满，既是反映物候的节气，古人智慧的体现，彰显了……传统。"这处语病应改为？',opts:['把"既是"删掉','"古人智慧的体现"前加"又是"','在"彰显"前加"并且"','没有语病'],a:1,exp:'"既……又……"是配套关联词，第二个分句前缺"又是"。'},
+{id:'C5',sub:'chinese',grade:'zk',tag:'2025宁夏中考·语境默写',q:'富贵与义发生矛盾时，孔子在《论语·述而》中的抉择是？',opts:['不义而富且贵，于我如浮云','温故而知新，可以为师矣','三军可夺帅也，匹夫不可夺志也','己所不欲，勿施于人'],a:0,exp:'用"浮云"比喻不义富贵不足取，表明以义为先。'},
+/* ---- 中考英语 ---- */
+{id:'E1',sub:'english',grade:'zk',tag:'2025宁夏中考·完形T1',q:'I\'m David. This is the space where I can help you with your daily life ___.',opts:['abilities','changes','illnesses','problems'],a:3,exp:'后文 Thomas 倾诉的是生活"难题"problems；abilities能力、changes变化、illnesses疾病不符。'},
+{id:'E2',sub:'english',grade:'zk',tag:'2025宁夏中考·完形T2',q:'I can\'t finish my homework ___ time. What should I do?',opts:['on','at','for','from'],a:0,exp:'固定搭配 on time"准时"。'},
+{id:'E3',sub:'english',grade:'zk',tag:'2025宁夏中考·完形T4',q:'Organize time ___. Prepare a good timetable.',opts:['simply','slowly','wisely','secretly'],a:2,exp:'制定时间表是"明智地"wisely 管理时间。'},
+{id:'E4',sub:'english',grade:'zk',tag:'2025宁夏中考·完形T6',q:'Work in a ___ space. Can you get your homework done while watching TV?',opts:['clean','small','quiet','popular'],a:2,exp:'反义提问指向安静quiet的学习环境。'},
+{id:'E5',sub:'english',grade:'zk',tag:'2025宁夏中考·完形T8',q:'___ doing homework on the bed or lying in a chair. Instead, sit straight.',opts:['Start','Enjoy','Avoid','Imagine'],a:2,exp:'avoid doing"避免做某事"——躺床上写作业是要避免的姿势。'},
+{id:'E6',sub:'english',grade:'zk',tag:'2025宁夏中考·完形T9',q:'___ you run into a problem you can\'t solve on your own, reach out to family, teachers or friends.',opts:['If','Unless','Before','Although'],a:0,exp:'"如果"遇到独立解决不了的难题就求助，if 引导条件句。'},
+{id:'E7',sub:'english',grade:'zk',tag:'2025宁夏中考·完形T10',q:'Good luck, and be patient with ___!',opts:['myself','yourself','himself','herself'],a:1,exp:'祈使句对"你"说：对自己有耐心，yourself。'},
+{id:'E8',sub:'english',grade:'zk',tag:'2025宁夏中考·语法填空(枸杞语篇)',q:'Goji berries (枸杞) ___ widely in the dry north-west of Ningxia.',opts:['grow','grew','are grown','are growing'],a:2,exp:'枸杞"被种植"，被动语态 be+过去分词：are grown。'},
+/* ---- 中考物理 ---- */
+{id:'P1',sub:'physics',grade:'zk',tag:'2025宁夏中考·T1',q:'以下选项中，空间尺度最大的是？',opts:['太阳系','银河系','月亮','太阳'],a:1,exp:'银河系包含数千亿颗恒星（含太阳系），月球<太阳<太阳系<银河系。'},
+{id:'P2',sub:'physics',grade:'zk',tag:'2025宁夏中考·T3',q:'空间站减弱噪声的措施中，属于"在声源处减弱"的是？',opts:['隔离睡眠区','散热风扇改用静音风扇','宇航员休息时佩戴耳塞','增加舱壁隔音层厚度'],a:1,exp:'静音风扇让发声体本身变安静（声源处）；隔音、耳塞属于传播途中/人耳处。'},
+{id:'P3',sub:'physics',grade:'zk',tag:'2025宁夏中考·T4《本草纲目》蒸馏酒',q:'"蒸令气上，用器承取滴露"，这一工艺主要涉及的物态变化是？',opts:['汽化和熔化','汽化和液化','升华和熔化','升华和液化'],a:1,exp:'酒液受热变蒸气（汽化），蒸气遇冷凝成酒滴（液化）。'},
+{id:'P4',sub:'physics',grade:'zk',tag:'2025宁夏中考·T5',q:'下列做法符合安全用电要求的是？',opts:['边充电边玩手机','电动自行车在楼道充电','洗衣机的金属外壳接地','控制电灯的开关接在零线上'],a:2,exp:'金属外壳接地防止漏电触电；开关必须接在火线上；楼道充电易爆。'},
+{id:'P5',sub:'physics',grade:'zk',tag:'2025宁夏中考·填空题T10',q:'小华站在穿衣镜前 1m 处，像到镜面的距离和他靠近镜子过程中像的大小分别是？',opts:['1m，不变','2m，变大','1m，变大','2m，不变'],a:0,exp:'平面镜像距=物距=1m；像与物大小相等，与距离无关（"近大远小"只是视角错觉）。'},
+{id:'P6',sub:'physics',grade:'zk',tag:'2025宁夏中考·填空题T11',q:'沿海地区昼夜温差比沙漠小，这是因为水相比沙子具有较大的？',opts:['密度','比热容','热值','导电性'],a:1,exp:'水的比热容大：吸放相同热量温度变化小，所以海边冬暖夏凉昼夜温差小。'},
+{id:'P7',sub:'physics',grade:'zk',tag:'2024宁夏中考·T1',q:'手里拿一个西吉土豆，估测它的长度约为？',opts:['1mm','10cm','50cm','1m'],a:1,exp:'略小于手掌长度，约 10cm。估测题先找生活参照物。'},
+{id:'P8',sub:'physics',grade:'zk',tag:'2024宁夏中考·T2',q:'图书馆"请勿大声喧哗"中的"大声"指声音的？',opts:['音调','音色','响度','频率'],a:2,exp:'"大声"指音量大小即响度；音调是高低，音色是特色。'},
+{id:'P9',sub:'physics',grade:'zk',tag:'2024宁夏中考·T3',q:'古代女子用铜镜梳妆，铜镜成像的原理是？',opts:['光的直线传播','光的反射','光的折射','光的色散'],a:1,exp:'铜镜=平面镜，成像是光的反射（与玻璃镜同理）。'},
+{id:'P10',sub:'physics',grade:'zk',tag:'2024宁夏中考·T4',q:'从冰箱冷藏室拿出的西红柿表面变"湿"，这是？',opts:['汽化','熔化','凝固','液化'],a:3,exp:'空气中水蒸气遇到冷的西红柿放热液化成小水珠。'},
+{id:'P11',sub:'physics',grade:'zk',tag:'2024宁夏中考·T5',q:'自行车上属于"增大摩擦"的设计是？',opts:['把手上刻花纹','车轮做成圆形','给链条加润滑油','轮轴安装滚动轴承'],a:0,exp:'花纹增大接触面粗糙程度→增大摩擦；其余都是减小摩擦（滚动代替滑动、分离接触面）。'},
+{id:'P12',sub:'physics',grade:'zk',tag:'2024宁夏中考·T6',q:'下列属于"做功改变物体内能"的是？',opts:['炉火烧水','搓手取暖','用暖手宝暖手','热鸡蛋放冷水中冷却'],a:1,exp:'搓手克服摩擦做功使内能增加；其余都是热传递。'},
+{id:'P13',sub:'physics',grade:'zk',tag:'2024宁夏中考·T7气凝胶',q:'气凝胶密度极小且隔热、耐高温、绝缘，最适合做？',opts:['保险丝','暖气散热片','建筑保温材料','压路机碾子'],a:2,exp:'隔热耐高温→墙体保温；密度小不能做碾子，绝缘不能做保险丝。'},
+{id:'P14',sub:'physics',grade:'zk',tag:'2025宁夏中考·T7改编(悬浮气球)',q:'装有细沙的气球恰好悬浮在水中，把它用细棒压向水底（水温不变），松手后气球不再上浮，原因是？',opts:['气球体积被压缩，浮力变小小于重力','水的压强把气球"吸住"了','气球重力变大了','越深浮力越大，压得太深反而下坠'],a:0,exp:'下沉过程水压增大→气球体积缩小→排开水变少→浮力小于重力，松手不上浮。'},
+/* ---- 中考化学 ---- */
+{id:'H1',sub:'chemistry',grade:'zk',tag:'2025宁夏中考·T1',q:'硫化锂（Li₂S）属于？',opts:['单质','氧化物','化合物','混合物'],a:2,exp:'由锂、硫两种元素组成的纯净物是化合物；不含氧所以不是氧化物。'},
+{id:'H2',sub:'chemistry',grade:'zk',tag:'2025宁夏中考·T2',q:'关于元素周期表中碘的信息（原子序数53，相对原子质量126.9），说法正确的是？',opts:['碘原子的中子数为53','碘元素符号为I','碘属于金属元素','碘的相对原子质量是126.9g'],a:1,exp:'53是质子数非中子数；"石"字旁为非金属；相对原子质量单位是1不是g。'},
+{id:'H3',sub:'chemistry',grade:'zk',tag:'2025宁夏中考·T3《天工开物》煮盐',q:'构成氯化钠的微观粒子是？',opts:['分子','原子','离子','电子'],a:2,exp:'氯化钠由钠离子和氯离子构成。'},
+{id:'H4',sub:'chemistry',grade:'zk',tag:'2025宁夏中考·T4',q:'蔬菜缺氮叶片发黄，应施加的化肥是？',opts:['Ca₃(PO₄)₂','CO(NH₂)₂','K₂CO₃','MgSO₄'],a:1,exp:'需氮肥；尿素 CO(NH₂)₂ 含氮，A磷肥、C钾肥、D不含氮。'},
+{id:'H5',sub:'chemistry',grade:'zk',tag:'2025宁夏中考·T5',q:'用微粒观点解释现象，正确的是：给轮胎充气——说明？',opts:['分子体积变大','分子停止运动','分子间有间隔','分子本身改变'],a:2,exp:'气体能被压入轮胎，因为分子间有间隔，压强时间隔变小。'},
+{id:'H6',sub:'chemistry',grade:'zk',tag:'2025宁夏中考·T6',q:'人体液体正常 pH：胃液0.9~1.5、血浆7.35~7.45、唾液6.6~7.1、胰液7.8~8.4，酸性最强的是？',opts:['胃液','血浆','唾液','胰液'],a:0,exp:'pH<7为酸性且越小越强，胃液pH最低。'},
+{id:'H7',sub:'chemistry',grade:'zk',tag:'2025宁夏中考·T7',q:'配制一定溶质质量分数的氯化钠溶液，不涉及的操作是？',opts:['天平称量氯化钠','量筒量取水','烧杯中搅拌溶解','蒸发皿中蒸发溶液'],a:3,exp:'配制只需计算-称量-量取-溶解；蒸发是分离操作，不需要。'},
+{id:'H8',sub:'chemistry',grade:'zk',tag:'2025宁夏中考·填空T12辣椒素(宁夏辣糊糊)',q:'辣椒素化学式 C₁₈H₂₇NO₃，其中碳、氢元素的质量比是？',opts:['18:27','8:1','216:27中的16:2','27:8'],a:1,exp:'m(C):m(H)=(18×12):(27×1)=216:27=8:1。原子个数比18:27≠质量比。'}
+];
+/* 真题出处索引（供确认清单使用） */
+window.EXAM_SOURCES = {
+  zk2025: '宁夏回族自治区2025年中考真题卷（数学/语文/英语/物理/化学，全区统一卷）',
+  zk2024: '宁夏回族自治区2024年中考物理真题',
+  yc2223: '2021-2023 宁夏银川、石嘴山、固原、灵武小升初数学真题',
+  note: '图形题已改编为纯文字版并标注"改编"；题目凭公开解析版整理，需家长核对'
+};
+
+</script>
+<script>
+/* SECTION: data-weapons 学科魔法武器（每科5碎片合成，原神式元素命名） */
+window.WEAPONS = {
+  chinese:  { em:'🖋️', name:'星砚灵笔',   elem:'岩·诗魂', frag:'诗页残章', color:'#e06c5f', desc:'笔锋所至，错字如雪消融。金币产出 +5%' },
+  math:     { em:'🗡️', name:'几何星芒剑', elem:'雷·数律', frag:'数纹晶片', color:'#8a6cff', desc:'剑身刻满辅助线，斩断一切迷阵。金币产出 +5%' },
+  english:  { em:'🏹', name:'字母风语弓', elem:'风·语音', frag:'符文羽叶', color:'#4fd1c5', desc:'拉弓时响起音标之歌，箭无虚发。金币产出 +5%' },
+  biology:  { em:'🌿', name:'生命之藤杖', elem:'草·生息', frag:'叶绿晶种', color:'#52b76f', desc:'缠绕细胞微观城的千年灵藤。金币产出 +5%' },
+  physics:  { em:'⚡', name:'雷光引力锤', elem:'雷·力场', frag:'电荷碎片', color:'#f4c95d', desc:'一击震出万有引力，声光皆听号令。金币产出 +5%' },
+  chemistry:{ em:'⚗️', name:'炼金秘法壶', elem:'火·变化', frag:'元素矿屑', color:'#ff8f6b', desc:'壶中翻涌着配平后的元素风暴。金币产出 +5%' },
+  history:  { em:'📜', name:'时光长卷',   elem:'岩·编年', frag:'史册简牍', color:'#d4a373', desc:'展开便是千年，驼铃在其中回响。金币产出 +5%' },
+  geography:{ em:'🧭', name:'沧海罗盘',   elem:'水·方位', frag:'地脉磁石', color:'#5aa5e8', desc:'指针永远指向未知的远方。金币产出 +5%' },
+  moral:    { em:'🛡️', name:'正义辉光盾', elem:'光·规则', frag:'律法金纹', color:'#ffd977', desc:'规则即护盾，正直者刀枪不入。金币产出 +5%' }
+};
+window.WEAPON_FRAG_COST = 5; // 每把武器需5片
+
+</script>
+<script>
+/* SECTION: engine 游戏核心逻辑 v3
+   v3：点击改事件委托(修无响应)、存储自检、学科碎片→武器合成、累计答对100题周期宝箱、武器金币加成、存档导出/导入 */
+(function(){
+'use strict';
+var SAVE_KEY='learning-adventure-v1';
+var GAPS=[1,2,4,7,15];
+var WRONG_DELAY=15;
+var FRAG_COST=(window.WEAPON_FRAG_COST||5);
+var CYCLE=100; // 累计答对100题一个周期
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function today(offset){ var d=new Date(Date.now()+(offset||0)*86400000);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function nowHM(){ var d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function toast(msg){ var t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._h); toast._h=setTimeout(function(){t.classList.remove('on')},1900); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+
+/* ---------- 存储自检 ---------- */
+var STORAGE_OK=true;
+try{ localStorage.setItem('__qa','1'); localStorage.removeItem('__qa'); }catch(e){ STORAGE_OK=false; }
+
+/* ---------- 状态 ---------- */
+function freshState(){
+  return { name:'', coins:0, exp:0, done:{}, stars:{}, badges:[], seen:{}, courses:[],
+    flags:{combo5:false,bad:0}, logs:[], wrongs:{}, examSeen:{}, lastExam:'',
+    rightTotal:0, cycles:0, frags:{}, weapons:[], exportAt:'' };
+}
+var S=null;
+function migrate(s){
+  if(!s.flags)s.flags={combo5:false,bad:0};
+  if(!s.courses)s.courses=[]; if(!s.logs)s.logs=[]; if(!s.wrongs)s.wrongs={};
+  if(!s.examSeen)s.examSeen={}; if(!s.frags)s.frags={}; if(!s.weapons)s.weapons=[];
+  if(typeof s.rightTotal!=='number'){ // 旧档按记录估算
+    s.rightTotal=(s.logs||[]).reduce(function(a,l){return a+Math.round((l.acc||0)/100*5)},0);
+  }
+  if(typeof s.cycles!=='number')s.cycles=Math.floor((s.rightTotal||0)/CYCLE);
+  return s;
+}
+function load(){ if(!STORAGE_OK)return null; try{var d=localStorage.getItem(SAVE_KEY); if(d){var o=JSON.parse(d); if(o&&o.done) return o;} }catch(e){} return null; }
+function save(){ if(!STORAGE_OK)return; try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){} }
+function levelOf(exp){ return Math.max(1, Math.floor(exp/120)+1); }
+var TITLES=['见习探险家','铜哨探险家','银羽探索者','金罗盘学者','秘境破译师','传奇探险队长','九境大师'];
+function titleOf(lv){ return TITLES[Math.min(TITLES.length-1, Math.floor((lv-1)/2))]; }
+function allChapters(sub){ return (window.QB[sub]&&window.QB[sub].chapters)||[]; }
+function findChapter(chId){
+  for(var k in window.QB){ var cs=window.QB[k].chapters; for(var i=0;i<cs.length;i++){ if(cs[i].id===chId) return {subject:k, ch:cs[i], idx:i}; } }
+  return null;
+}
+function subName(sid){ return (window.META.subjects.filter(function(s){return s.id===sid})[0]||{}).name||sid; }
+function subMeta(sid){ return window.META.subjects.filter(function(s){return s.id===sid})[0]||{}; }
+function weaponBonus(){ return 1 + S.weapons.length*0.05; }
+function addCoins(n){ var g=Math.round(n*weaponBonus()); S.coins+=g; S.exp+=g; return g; }
+function addLog(type,name,coins,acc,win){
+  S.logs.push({d:today(),tm:nowHM(),type:type,name:name,coins:coins,acc:acc,win:!!win});
+  if(S.logs.length>300)S.logs=S.logs.slice(-300);
+}
+
+/* ---------- 错题本 / 艾宾浩斯 ---------- */
+function wrongKey(q,src){ return src+'#'+(q.id!==undefined?q.id:(q.qid!==undefined?q.qid:q.q)); }
+function addWrong(q,src){
+  var key=wrongKey(q,src); var w=S.wrongs[key]; var d=today();
+  if(w){ w.stage=0; w.due=today(1); w.times=(w.times||1)+1; w.last=d; }
+  else{ S.wrongs[key]={ id:q.id!==undefined?q.id:q.qid, src:src, sub:q.sub||src, q:q.q, opts:q.opts, a:q.a, exp:q.exp, tag:q.tag||'', stage:0, due:today(1), times:1, last:d }; }
+}
+function dueCount(){ var t=today(),n=0; for(var k in S.wrongs){ if(S.wrongs[k].due<=t) n++; } return n; }
+function dueList(){ var t=today(); var arr=[]; for(var k in S.wrongs){ if(S.wrongs[k].due<=t) arr.push(S.wrongs[k]); }
+  arr.sort(function(a,b){return a.due<b.due?-1:1}); return arr.slice(0,10); }
+function reviewRight(w){ w.stage++; if(w.stage>=GAPS.length){ w.mastered=1; delete S.wrongs[wrongKey(w,w.src)]; if(S.flags)S.flags.memmaster=true; toast('🎓 这道题已被你彻底征服！'); }
+  else { w.due=today(GAPS[w.stage]); } }
+
+/* ---------- 碎片与武器 ---------- */
+function dropFrag(subId){
+  if(!window.WEAPONS||!window.WEAPONS[subId]) return null;
+  if(S.weapons.indexOf(subId)>=0) return null; // 已合成不再掉
+  S.frags[subId]=(S.frags[subId]||0)+1;
+  return S.frags[subId];
+}
+function canForge(subId){ return (S.frags[subId]||0)>=FRAG_COST && S.weapons.indexOf(subId)<0; }
+function forge(subId){
+  if(!canForge(subId)){ toast('碎片还不够，继续答对这套科目的题目吧！'); return; }
+  S.frags[subId]-=FRAG_COST;
+  S.weapons.push(subId);
+  var w=window.WEAPONS[subId];
+  addCoins(60);
+  checkBadges(); save(); refreshHud();
+  showChest('⚒️','锻造成功！','你集齐 '+FRAG_COST+' 枚「'+w.frag+'」，合成了 '+w.em+' '+w.name+'！\n'+w.desc+'（全图金币产出+5%）', function(){ show('codex'); curTab='g'; renderCodex(); });
+}
+
+/* ---------- HUD & 视图 ---------- */
+function refreshHud(){
+  if(!S) return;
+  $('#hud-coins').textContent=S.coins;
+  $('#hud-lv').textContent='Lv.'+levelOf(S.exp);
+}
+function show(view){
+  $$('.view').forEach(function(v){v.classList.remove('on')});
+  $('#view-start').classList.remove('on');
+  if(view==='start'){$('#view-start').classList.add('on'); $('#hud').classList.add('hidden'); $('#main-nav').classList.add('hidden'); return;}
+  $('#hud').classList.remove('hidden');
+  $('#main-nav').classList.toggle('hidden', view==='run'||view==='result');
+  $('#view-'+view).classList.add('on');
+  window.scrollTo(0,0);
+  if(view==='map') renderMap();
+  if(view==='codex') renderCodex();
+}
+
+/* ---------- 地图 ---------- */
+function subDoneCount(sub){ var cs=allChapters(sub),n=0; cs.forEach(function(c){if(S.done[c.id])n++;}); return {n:n,total:cs.length}; }
+function isUnlocked(sub,idx){ if(idx===0) return true; return !!S.done[allChapters(sub)[idx-1].id]; }
+function renderMap(){
+  var n=dueCount();
+  var examToday=S.lastExam===weekKey();
+  var fragTotal=0; Object.keys(S.frags).forEach(function(k){fragTotal+=S.frags[k];});
+  $('#map-intro').innerHTML='<p class="tip-line" style="font-size:13px">🧭 '+esc(S.name)+' · '+titleOf(levelOf(S.exp))+' ｜ 累计答对 <b style="color:var(--gold2)">'+S.rightTotal+'</b> 题（'+CYCLE+'题一个周期宝箱）｜ 碎片 '+fragTotal+' ｜ 武器 '+S.weapons.length+'/9</p>'
+    +(STORAGE_OK?'':'<div class="hint-bar">⚠️ 当前环境禁用了本机存储，进度可能无法保存。建议：发到手机后用系统浏览器（Safari/Chrome/夸克等）打开，或换浏览器允许本地数据。</div>');
+  $('#map-banner').innerHTML=
+    '<div class="card bn'+(n>0?' alert':'')+'" data-act="review"><div class="em">🔄</div><div class="tt">今日复习</div><div class="ct">'+(n>0? n+' 道题到期待征服':'暂无到期复习')+'</div></div>'+
+    '<div class="card bn'+(examToday?'':' alert')+'" data-act="exam"><div class="em">📝</div><div class="tt">宁夏真题周考</div><div class="ct">'+(examToday?'本周已完成 ✅':'本周还没考，来一场！')+'</div></div>';
+  var box=$('#regions'); box.innerHTML='';
+  window.META.subjects.forEach(function(sub){
+    var chapters=allChapters(sub.id);
+    var prog=subDoneCount(sub.id);
+    var frag=S.frags[sub.id]||0;
+    var forged=S.weapons.indexOf(sub.id)>=0;
+    var el=document.createElement('div'); el.className='region'; el.setAttribute('data-region',sub.id);
+    var html='<div class="region-head" data-act="toggle">'+
+      '<div class="region-ico" style="background:'+sub.color+';--rc:'+sub.color+'88">'+sub.icon+'</div>'+
+      '<div class="region-info"><b>'+sub.name+'境 · '+sub.region+'</b><small>'+sub.desc+'</small></div>'+
+      '<div class="region-prog">'+prog.n+'/'+prog.total+'<br>'+(forged?'⚔️已铸':frag+'/'+FRAG_COST+'片')+'</div></div>'+
+      '<div class="region-body"><div class="nodes">';
+    chapters.forEach(function(c,i){
+      var st=S.done[c.id]?'done':(isUnlocked(sub.id,i)?'':'locked');
+      html+='<div class="node '+st+'" data-ch="'+c.id+'" style="--nc:'+sub.color+';--ng:'+sub.color+'66">'+
+        '<div class="ball">'+(st==='done'?'✅':st==='locked'?'🔒':(i+1))+'</div>'+
+        '<div class="nm">'+esc(c.name)+'</div><div class="gr">'+c.grade+'</div>'+
+        (S.stars[c.id]?'<span class="stars">'+'★'.repeat(S.stars[c.id])+'</span>':'')+
+      '</div>';
+    });
+    html+='</div><p class="tip-line">💡 '+esc(STORY_TIP(sub.id,chapters))+'</p></div>';
+    el.innerHTML=html;
+    box.appendChild(el);
+    if(prog.n<prog.total && prog.n>0) el.classList.add('open');
+    if(prog.n===0 && window.META.subjects[0].id===sub.id) el.classList.add('open');
+  });
+}
+function STORY_TIP(subId,chapters){
+  var c=(window.STORY&&STORY.chapterTips)||{};
+  var target=null;
+  for(var i=0;i<chapters.length;i++){ if(!S.done[chapters[i].id]){ target=chapters[i].id; break; } }
+  target=target||chapters[chapters.length-1].id;
+  return c[target]||'踏进去才知道。';
+}
+
+/* ---------- 通用答题会话 ---------- */
+var R=null,_T=null,_H=null;
+function clearTimers(){ if(_T){clearInterval(_T);_T=null;} if(_H){clearInterval(_H);_H=null;} }
+var MODE_LABEL={run:'关障', review:'复习', exam:'周考'};
+function startSession(cfg){
+  clearTimers();
+  R=Object.assign({mode:'run', sub:'', ch:null, title:'', qs:[], i:0, hp:99, coins:0, right:0, combo:0, maxCombo:0, lock:false},cfg);
+  show('run');
+  $('#runner').style.display=R.mode==='run'?'':'none';
+  $('#stage').style.filter=R.mode==='exam'?'saturate(.8) hue-rotate(-8deg)':(R.mode==='review'?'hue-rotate(14deg)':'');
+  $('#stage').style.height=R.mode==='run'?'250px':'150px';
+  $('#prog i').style.width='0%';
+  if(R.mode==='run') moveObst(true);
+  nextQ();
+}
+function startRun(chId){
+  var found=findChapter(chId); if(!found){toast('关卡数据缺失');return;}
+  var qs=found.ch.questions.map(function(q,idx){ var o=Object.assign({},q); o.qid=idx; o.sub=found.subject; return o; });
+  startSession({mode:'run', sub:found.subject, ch:found.ch, title:subName(found.subject)+' · '+found.ch.name, qs:qs, hp:3});
+}
+function startReview(){
+  var list=dueList();
+  if(!list.length){ toast('没有到期的复习题'); return; }
+  list=list.map(function(w){ return Object.assign({},w,{_w:w}); });
+  startSession({mode:'review', title:'艾宾浩斯复习 · 到期错题', qs:list});
+}
+function weekKey(){ var d=new Date(); var jan1=new Date(d.getFullYear(),0,1);
+  var wk=Math.ceil(((d-jan1)/86400000+jan1.getDay()+1)/7); return d.getFullYear()+'-W'+wk; }
+function startExam(){
+  if(S.lastExam===weekKey() && !confirm('本周周考已完成，重做一次记录会新增，继续？')) return;
+  var pool=window.EXAM_BANK||[];
+  if(!pool.length){ toast('真题库未加载'); return; }
+  function pick(arr,n){ var s=arr.slice().sort(function(){return Math.random()-.5});
+    var fresh=s.filter(function(q){return !S.examSeen[q.id]}); var take=fresh.slice(0,n);
+    if(take.length<n){ take=take.concat(s.filter(function(q){return take.indexOf(q)<0}).slice(0,n-take.length)); } return take; }
+  var qs=pick(pool.filter(function(q){return q.grade==='zk'}),5).concat(pick(pool.filter(function(q){return q.grade==='xsch'}),5)).map(function(q){return Object.assign({},q)});
+  startSession({mode:'exam', title:'宁夏真题周考 · '+weekKey(), qs:qs});
+}
+function moveObst(reset){
+  var o=$('#obst');
+  if(R.i>=R.qs.length){ o.style.opacity=0; return; }
+  o.style.transition='none'; o.style.left='105%'; o.style.opacity=1; o.classList.remove('pass');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    o.style.transition='left .3s linear'; o.style.left='calc(46px + 58px)';
+  });});
+}
+function nextQ(){
+  if(!R) return;
+  if(R.i>=R.qs.length){ finishSession(true); return; }
+  if(R.mode==='run'&&R.hp<=0){ finishSession(false); return; }
+  var q=R.qs[R.i];
+  $('#prog i').style.width=(R.i/R.qs.length*100)+'%';
+  $('#hp').style.display=R.mode==='run'?'':'none';
+  if(R.mode==='run') $('#hp').textContent='❤️'.repeat(R.hp)+'🖤'.repeat(Math.max(0,3-R.hp));
+  $('#run-coins').textContent=R.coins;
+  $('#combo').style.visibility=R.combo>=2?'visible':'hidden';
+  $('#combo').textContent='🔥x'+R.combo+' 连击';
+  var tag=q.tag?'<span style="font-size:11px;color:#8b96ac">〔'+esc(q.tag)+'〕</span><br>':'';
+  $('#qtext').innerHTML=tag+'<span style="color:#8b96ac">'+MODE_LABEL[R.mode]+' '+(R.i+1)+'/'+R.qs.length+'：</span> '+esc(q.q);
+  $('#qexp').style.display='none';
+  stopHold();
+  var optsHtml='';
+  q.opts.forEach(function(op,i){ optsHtml+='<button class="opt" data-primary-action data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+esc(op)+'</button>'; });
+  $('#qopts').innerHTML=optsHtml;
+  R.lock=false;
+  startTimer();
+}
+function startTimer(){
+  if(_T)clearInterval(_T); R.tLeft=30;
+  var bar=$('#qtimer i'); bar.style.transition='none'; bar.style.width='100%';
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    bar.style.transition='width 30s linear'; bar.style.width='0%';
+  });});
+  _T=setInterval(function(){ if(!R){clearInterval(_T);_T=null;return;} R.tLeft--; if(R.tLeft<=0){ clearInterval(_T);_T=null; if(!R.lock) answer(-1,null,true); } },1000);
+}
+function stopHold(){ if(_H){ clearInterval(_H); _H=null; } if($('#btn-cont'))$('#btn-cont').style.display='none'; }
+function answer(i, btn, timeout){
+  if(!R||R.lock) return; R.lock=true; if(_T){clearInterval(_T);_T=null;} stopHold();
+  var q=R.qs[R.i];
+  $$('#qopts .opt').forEach(function(b,bi){ if(bi===q.a)b.classList.add('right'); else if(b===btn)b.classList.add('wrong'); else b.classList.add('dim'); b.disabled=true; });
+  $('#qexp').style.display='block';
+  var isRight=(i===q.a);
+  if(R.mode==='exam') S.examSeen[q.id]=1;
+  if(isRight){
+    R.right++; S.rightTotal++; R.combo++; if(R.combo>R.maxCombo)R.maxCombo=R.combo;
+    if(R.mode==='run'&&S.flags&&R.combo>=5) S.flags.combo5=true;
+    var gain=10+Math.min(15,R.combo*3);
+    R.coins+=gain;
+    if(R.mode==='review'){ reviewRight(q._w);
+      $('#qexp').innerHTML='✅ '+(q._w.mastered?'复习通过，这道题已彻底征服 🎓！':'复习通过，'+GAPS[q._w.stage]+' 天后再考它。')+esc(q.exp);
+    } else {
+      $('#qexp').innerHTML='✅ 漂亮！跳跃成功，+'+gain+' 金币。'+esc(q.exp);
+    }
+    if(R.mode==='run'){ $('#runner').className='jump'; var o=$('#obst'); o.classList.add('pass'); setTimeout(function(){ if(R)$('#runner').className='run'; },650); }
+  }else{
+    R.combo=0;
+    if(R.mode==='run')R.hp--;
+    if(R.mode==='run'||R.mode==='exam'){ addWrong(q, R.mode==='exam'?'exam':R.ch.id); }
+    if(R.mode==='review'){ q._w.stage=0; q._w.due=today(1); q._w.times++; q._w.last=today(); }
+    $('#qexp').innerHTML=(timeout?'⌛ 时间到！':'💥 '+MODE_LABEL[R.mode]+'陷阱！')+' 正确答案 <b>'+String.fromCharCode(65+q.a)+'．'+esc(q.opts[q.a])+'</b>，已自动收进错题本。'+esc(q.exp);
+    if(R.mode==='run'){ $('#runner').className='hurt'; setTimeout(function(){ if(R)$('#runner').className='run'; },550); }
+  }
+  $('#run-coins').textContent=R.coins;
+  $('#combo').style.visibility=R.combo>=2?'visible':'hidden';
+  $('#combo').textContent='🔥x'+R.combo+' 连击';
+  if(isRight){ setTimeout(function(){ if(!R)return; R.i++; if(R.mode==='run')moveObst(); nextQ(); },1100); }
+  else{
+    var left=WRONG_DELAY;
+    $('#cont-n').textContent=left;
+    $('#btn-cont').style.display='block';
+    _H=setInterval(function(){
+      left--; if($('#cont-n'))$('#cont-n').textContent=left;
+      if(left<=0){ stopHold(); if(!R)return; R.i++; if(R.mode==='run')moveObst(); nextQ(); }
+    },1000);
+  }
+}
+function finishSession(win){
+  if(!R) return;
+  clearTimers();
+  var r=R; R=null;
+  var total=r.qs.length;
+  var acc=Math.round(r.right/total*100);
+  var stars=r.mode==='run'?(!win?0:(acc>=100?3:acc>=80?2:1)):0;
+  var prevDone=r.ch?!!S.done[r.ch.id]:true;
+  var fragMsg='';
+  if(r.right>=3){
+    var fsub=r.mode==='exam'? pickExamSub(r) : r.sub;
+    var got=dropFrag(fsub);
+    if(got){ var w=window.WEAPONS[fsub];
+      fragMsg=w.em+' 获得「'+w.frag+'」×1（'+Math.min(got,FRAG_COST)+'/'+FRAG_COST+'）'+(got>=FRAG_COST?'，可在背包⚔️武器页合成 '+w.name+'！':'');
+      if(got>=FRAG_COST) toast('🧩 '+subName(fsub)+'境碎片集齐，去武器库合成！');
+    }
+  }
+  var bonus=r.mode==='run'?50:0;
+  if(r.mode==='run'){
+    if(win){ S.done[r.ch.id]=true; }
+    else bonus=0;
+    var coins=r.coins+(win&&!prevDone?50:0);
+    var real=addCoins(coins);
+    if(stars>(S.stars[r.ch.id]||0))S.stars[r.ch.id]=stars;
+    r.ch.cards.forEach(function(c){ S.seen[r.ch.id+':'+c]=1; });
+    lastRun={win:win,ch:r.ch,sub:r.sub,coins:real,bonus:win&&!prevDone?50:0,maxCombo:r.maxCombo,acc:acc,stars:stars,frag:fragMsg};
+    addLog('level',subName(r.sub)+'·'+r.ch.name,real,acc,win);
+  }else{
+    var real2=addCoins(r.coins);
+    if(r.mode==='review'){
+      addLog('review','艾宾浩斯复习('+total+'题)',real2,acc,true);
+      lastRun={sub:null,frag:fragMsg,review:true,acc:acc,coins:real2,maxCombo:r.maxCombo};
+    }else{
+      S.lastExam=weekKey();
+      if(acc>=60&&S.flags)S.flags.exam60=true;
+      addLog('exam','宁夏真题周考 '+weekKey(),real2,acc,true);
+      lastRun={sub:null,frag:fragMsg,exam:true,acc:acc,coins:real2,maxCombo:r.right+'/'+total};
+    }
+  }
+  checkCycle();
+  checkBadges(); save(); refreshHud();
+  renderAnyResult();
+  show('result');
+  if(r.mode==='run') attachCourses(r.sub);
+  if(pendingChest && $('#view-result').classList.contains('on')) {} // 宝箱在结算页上叠加
+}
+function pickExamSub(r){ var cnt={}; r.qs.forEach(function(q){cnt[q.sub]=(cnt[q.sub]||0)+1;});
+  var best=null,bn=0; Object.keys(cnt).forEach(function(k){ if(cnt[k]>bn){bn=cnt[k];best=k;} }); return best||'math'; }
+/* ---------- 周期宝箱 ---------- */
+var pendingChest=null;
+function checkCycle(){
+  var c=Math.floor(S.rightTotal/CYCLE);
+  if(c>S.cycles){
+    S.cycles=c;
+    var reward=200+50*(c-1);
+    addCoins(reward);
+    pendingChest={reward:reward,round:c};
+    setTimeout(function(){ openChest(); },700);
+  }
+}
+function openChest(){
+  if(!pendingChest) return;
+  var p=pendingChest; pendingChest=null;
+  var names=['','百击宝箱·第一弹','百击宝箱·第二弹','百击宝箱·第三弹','百击宝箱·第四弹'];
+  $('#chest-em').textContent=p.round>=3?'🐉':'🎁';
+  $('#chest-title').textContent='累计答对 '+p.round*CYCLE+' 题！';
+  $('#chest-desc').innerHTML='坚持一个学习周期（'+CYCLE+'题），开启'+(names[Math.min(p.round,4)]||('百击宝箱·第'+p.round+'弹'))+'！<br>奖励 <b style="color:var(--gold2)">'+p.reward+' 金币'+(p.round===5?' + 传奇称号「屠龙学者」':'')+'</b><br>知识正在变成你的力量 ✨';
+  if(p.round>=5){ S.flags.dragon=true; checkBadges(); }
+  $('#chest').classList.remove('hidden');
+}
+$('#chest-ok').addEventListener('click',function(){ $('#chest').classList.add('hidden'); save(); refreshHud(); });
+function showChest(em,title,desc,cb){
+  $('#chest-em').textContent=em; $('#chest-title').textContent=title; $('#chest-desc').innerHTML=esc(desc).replace(/\n/g,'<br>');
+  $('#chest').classList.remove('hidden');
+  $('#chest-ok').onclick=function(){ $('#chest').classList.add('hidden'); if(cb)cb(); };
+}
+
+/* ---------- 结算渲染 ---------- */
+var lastRun=null;
+function renderAnyResult(){
+  var L=lastRun;
+  if(L.frag){ $('#drop-box').innerHTML='<div class="hint-bar" style="margin-top:10px">🧩 '+esc(L.frag)+'</div>'; }
+  else $('#drop-box').innerHTML='';
+  if(L.review){ renderReviewResult(L); return; }
+  if(L.exam){ renderExamResult(L); return; }
+  $('#res-emoji').textContent=L.win?(L.stars===3?'🏆':'🎉'):'🩹';
+  $('#res-title').textContent=L.win?('通关「'+L.ch.name+'」！'):'体力耗尽，撤退养伤';
+  $('#res-stars').textContent=L.win?('★'.repeat(L.stars)+'☆'.repeat(3-L.stars)):'差一点！再试一次吧';
+  $('#s-coins').textContent=L.coins+' 🪙'+(L.bonus? '（首通+50）':'');
+  $('#s-combo').textContent='x'+L.maxCombo;
+  $('#s-acc').textContent=L.acc+'%';
+  renderCourses(); renderBadminton();
+  $('#btn-retry').style.display='';
+}
+function renderReviewResult(L){
+  var n=dueCount();
+  $('#res-emoji').textContent='🔄'; $('#res-title').textContent='今日复习完成！';
+  $('#res-stars').textContent='正确率 '+L.acc+'%';
+  $('#s-coins').textContent=L.coins+' 🪙'; $('#s-combo').textContent='x'+L.maxCombo; $('#s-acc').textContent=L.acc+'%';
+  $('#course-box').innerHTML='<div class="hint-bar">📅 按艾宾浩斯遗忘曲线（1→2→4→7→15 天）排期，连过 '+GAPS.length+' 轮即"彻底征服"；答错的明天再见。<br>下次到期：'+(n>0? n+' 道':'暂无，去闯新关吧')+'</div>';
+  $('#bad-box').style.display='none'; $('#btn-retry').style.display='none';
+}
+function renderExamResult(L){
+  var passed=L.acc>=60;
+  $('#res-emoji').textContent=passed?'🏅':'🩹';
+  $('#res-title').textContent='周考交卷！'+weekKey();
+  $('#res-stars').textContent='真题得分 '+L.acc+' / 100';
+  $('#s-coins').textContent=L.coins+' 🪙'; $('#s-combo').textContent=L.maxCombo; $('#s-acc').textContent=L.acc+'%';
+  $('#course-box').innerHTML='<div class="hint-bar">📝 本卷 10 题（中考真题 5 + 小升初真题 5），错题已进错题本并按遗忘曲线排期。'+(passed?'及格啦，下周继续！':'别灰心，征服错题下次更好！')+'</div>';
+  $('#bad-box').style.display='none'; $('#btn-retry').style.display='none';
+}
+function attachCourses(subId){
+  var list=(window.COURSES&&COURSES[subId])||[];
+  list.forEach(function(c){ if(!S.courses.some(function(x){return x.teacher===c.teacher})){ S.courses.push({sub:subId,teacher:c.teacher}); } });
+  save();
+}
+function renderCourses(){
+  var box=$('#course-box');
+  var list=(window.COURSES[lastRun.sub]||[]).slice(0,3);
+  if(!list.length){ box.innerHTML=''; return; }
+  var html='<h3>🎬 通关奖励 · '+subName(lastRun.sub)+'名师课程（点击跳转观看）</h3>';
+  list.forEach(function(c){
+    html+='<div class="card course"><div class="row"><span class="plat'+(c.platform==='B站'?'':' dy')+'">'+c.platform+'</span><b>'+esc(c.teacher)+'</b></div>'+
+      '<p>'+esc(c.focus)+' <em style="color:#8b96ac">（'+c.grade+'）</em></p>'+
+      '<div class="tip">🔍 '+esc(c.tip)+'</div>'+
+      '<a class="go" href="'+c.url+'" target="_blank" rel="noopener">前往观看 →</a></div>';
+  });
+  box.innerHTML=html;
+}
+function renderBadminton(){
+  $('#bad-box').style.display='';
+  var pool=window.BADMINTON;
+  var q=pool[Math.floor(Math.random()*pool.length)];
+  lastRun.badQ=q; lastRun.badDone=false;
+  $('#bad-tip').textContent='答对额外 +20 金币！';
+  $('#bad-q').innerHTML='<b>'+esc(q.q)+'</b>';
+  $('#bad-exp').style.display='none';
+  var oh='';
+  q.opts.forEach(function(op,i){ oh+='<button class="opt" data-i="'+i+'">'+esc(op)+'</button>'; });
+  $('#qopts-bad').innerHTML=oh;
+}
+$('#qopts-bad').addEventListener('click',function(e){
+  var b=e.target.closest('.opt'); if(!b||!lastRun||lastRun.badDone) return;
+  lastRun.badDone=true;
+  var q=lastRun.badQ||window.BADMINTON[0];
+  var i=parseInt(b.getAttribute('data-i'),10);
+  $$('#qopts-bad .opt').forEach(function(bb,bi){ if(bi===q.a)bb.classList.add('right'); else if(bb===b)bb.classList.add('wrong'); else bb.classList.add('dim'); bb.disabled=true; });
+  $('#bad-exp').style.display='block';
+  if(i===q.a){ addCoins(20); S.flags.bad=(S.flags.bad||0)+1; checkBadges(); save(); refreshHud(); $('#bad-exp').innerHTML='🏸 +20 金币！'+esc(q.exp); }
+  else { $('#bad-exp').innerHTML='教练摇头：'+esc(q.exp); }
+  $('#bad-tip').textContent='本局彩蛋已完成';
+});
+
+/* ---------- 徽章 ---------- */
+var BADGES=[
+  {id:'b1',em:'🥚',nm:'启程之卵',ds:'完成第一道关卡',test:function(){return Object.keys(S.done).length>=1}},
+  {id:'b2',em:'🔥',nm:'连击猎手',ds:'单关达成 5 连击',test:function(){return S.flags&&S.flags.combo5}},
+  {id:'b3',em:'📜',nm:'图鉴收藏家',ds:'收集 20 张知识卡',test:function(){return Object.keys(S.seen).length>=20}},
+  {id:'b4',em:'⛰️',nm:'贺兰石章',ds:'通关地理·家乡山川图',test:function(){return !!S.done.ge2}},
+  {id:'b5',em:'🏸',nm:'羽球学者',ds:'答对 3 次球场彩蛋',test:function(){return S.flags&&S.flags.bad>=3}},
+  {id:'b6',em:'🌈',nm:'九境旅人',ds:'每个秘境至少通关 1 关',test:function(){var n=0;window.META.subjects.forEach(function(s){if(subDoneCount(s.id).n>0)n++;});return n>=9}},
+  {id:'b7',em:'👑',nm:'秘境主宰',ds:'通关全部关卡',test:function(){var t=0,d=0;for(var k in window.QB){var cs=allChapters(k);t+=cs.length;cs.forEach(function(c){if(S.done[c.id])d++;});}return d===t&&t>0}},
+  {id:'b8',em:'⭐',nm:'三星探索者',ds:'任意关卡拿满三星',test:function(){for(var k in S.stars){if(S.stars[k]===3)return true;}return false}},
+  {id:'b9',em:'🗝️',nm:'数学钥匙匠',ds:'通关数学全部章节',test:function(){return subDoneCount('math').n===allChapters('math').length}},
+  {id:'b10',em:'🧠',nm:'记忆大师',ds:'一道错题按遗忘曲线连过5轮',test:function(){return S.flags&&S.flags.memmaster}},
+  {id:'b11',em:'📝',nm:'首战周考',ds:'完成第一次真题周考',test:function(){return !!S.lastExam}},
+  {id:'b12',em:'🎯',nm:'周考及格',ds:'周考正确率达到 60%',test:function(){return S.flags&&S.flags.exam60}},
+  {id:'b13',em:'💯',nm:'百击新星',ds:'累计答对 100 题',test:function(){return S.rightTotal>=100}},
+  {id:'b14',em:'⚔️',nm:'初铸者',ds:'合成第一把魔法武器',test:function(){return S.weapons.length>=1}},
+  {id:'b15',em:'🐉',nm:'屠龙学者',ds:'累计答对 500 题',test:function(){return S.rightTotal>=500}},
+  {id:'b16',em:'🏛️',nm:'武器库主人',ds:'集齐全部 9 把武器',test:function(){return S.weapons.length>=9}}
+];
+function checkBadges(){
+  BADGES.forEach(function(b){
+    if(S.badges.indexOf(b.id)<0 && b.test()){ S.badges.push(b.id); S.coins+=30; toast('🎖️ 获得徽章「'+b.nm+'」 +30金币'); }
+  });
+}
+
+/* ---------- 背包 ---------- */
+var curTab='k';
+function renderCodex(){
+  $$('.tab').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-tab')===curTab); });
+  renderK(); renderG(); renderB(); renderW(); renderL(); renderC();
+  ['k','g','b','w','l','c'].forEach(function(id){ var el=$('#codex-'+id); if(el) el.classList.toggle('hidden', id!==curTab); });
+}
+function renderK(){
+  var kBox=$('#codex-k'); var keys=Object.keys(S.seen);
+  if(!keys.length){ kBox.innerHTML='<div class="card wr-empty">图鉴空空如也——快去地图闯第一关！</div>'; return; }
+  var html='';
+  keys.forEach(function(k){
+    var chId=k.split(':')[0]; var found=findChapter(chId);
+    var cardText=k.split(':').slice(1).join(':');
+    html+='<div class="card kcard"><div class="from">来自 · '+esc(found?subName(found.subject):'')+' · '+esc(found?found.ch.name:'')+'</div><p>'+esc(cardText)+'</p></div>';
+  });
+  kBox.innerHTML=html;
+}
+function renderG(){
+  var box=$('#codex-g');
+  var html='<div class="hint-bar">⚔️ 每答对一套题（≥3对）掉 1 枚该科碎片，集齐 '+FRAG_COST+' 枚合成学科武器；每把武器让全局金币产出 +5%。当前金币加成 ×'+weaponBonus().toFixed(2)+'</div><div class="wgrid">';
+  window.META.subjects.forEach(function(sub){
+    var w=window.WEAPONS[sub.id]; if(!w)return;
+    var made=S.weapons.indexOf(sub.id)>=0;
+    var f=Math.min(S.frags[sub.id]||0,FRAG_COST);
+    html+='<div class="weapon'+(made?' made':'')+'" style="--wc:'+w.color+';--wg:'+w.color+'55">'+
+      '<div class="em">'+w.em+'</div><div class="nm">'+w.name+'</div>'+
+      '<div class="frag">'+(made?'已锻造 · '+w.elem:(f+'/'+FRAG_COST+' '+w.frag))+'</div>'+
+      '<div class="cbar"><i style="width:'+(made?100:f/FRAG_COST*100)+'%"></i></div>'+
+      (made?'':'<button class="btn small'+(f>=FRAG_COST?'':' ')+'" data-forge="'+sub.id+'"'+(f>=FRAG_COST?'':' disabled style="opacity:.4"')+'>⚒️ 合成</button>')+
+      '</div>';
+  });
+  html+='</div>';
+  box.innerHTML=html;
+}
+function renderB(){
+  var bHtml='';
+  BADGES.forEach(function(b){
+    var got=S.badges.indexOf(b.id)>=0;
+    bHtml+='<div class="bdg'+(got?'':' off')+'"><div class="em">'+(got?b.em:'❓')+'</div><div class="nm">'+b.nm+'</div><div class="ds">'+b.ds+'</div></div>';
+  });
+  $('#codex-b').innerHTML=bHtml;
+}
+function renderW(){
+  var box=$('#codex-w');
+  var arr=[]; for(var k in S.wrongs){ arr.push(S.wrongs[k]); }
+  if(!arr.length){ box.innerHTML='<div class="card wr-empty">错题本空空如也，太棒了！答错的题会自动收进这里，按遗忘曲线提醒复习。</div>'; return; }
+  var t=today();
+  arr.sort(function(a,b){return a.due<b.due?-1:1});
+  var html='<div class="hint-bar">❌ 共 '+arr.length+' 道错题 · '+arr.filter(function(w){return w.due<=t}).length+' 道今日到期 · 按 1/2/4/7/15 天间隔复习</div>'+
+    '<button class="btn small" data-act="review-start" style="margin-bottom:12px">🔄 开始今日复习</button>';
+  arr.forEach(function(w){
+    var chF=findChapter(w.src);
+    var srcLabel = w.src==='exam' ? '真题周考' : (chF? subName(chF.subject)+'·'+chF.ch.name : w.src);
+    html+='<div class="card wr-item">'+
+      '<div class="from"><span>来自 '+esc(srcLabel)+(w.tag?' · '+esc(w.tag):'')+'</span><span class="'+(w.due<=t?'due':'')+'">'+(w.due<=t?'⏰ 今日复习':'📅 '+w.due+' 复习')+' · 第'+(w.stage+1)+'/5轮</span></div>'+
+      '<div class="q">'+esc(w.q)+'</div>'+
+      '<div class="ans">✔ '+String.fromCharCode(65+w.a)+'．'+esc(w.opts[w.a])+'（错'+w.times+'次）</div>'+
+      '<div class="exp">'+esc(w.exp)+'</div></div>';
+  });
+  box.innerHTML=html;
+}
+function renderL(){
+  var box=$('#codex-l');
+  var logs=S.logs.slice();
+  if(!logs.length){ box.innerHTML='<div class="card wr-empty">还没有学习记录。</div>'; return; }
+  var days={}; logs.forEach(function(l){days[l.d]=1;});
+  var dayList=Object.keys(days).sort();
+  var streak=0;
+  for(var i=0;i<365;i++){ if(dayList.indexOf(today(-i))>=0) streak++; else if(i>0) break; }
+  var byType={level:0,review:0,exam:0}; logs.forEach(function(l){ if(byType[l.type]!==undefined)byType[l.type]++; });
+  var avg=Math.round(logs.reduce(function(s,l){return s+l.acc;},0)/logs.length);
+  var subStat={}; logs.forEach(function(l){ if(l.type==='level'){ var s=l.name.split('·')[0]; subStat[s]=subStat[s]||{n:0,sum:0}; subStat[s].n++; subStat[s].sum+=l.acc; } });
+  var weak=Object.keys(subStat).map(function(s){return {s:s,acc:Math.round(subStat[s].sum/subStat[s].n)};}).sort(function(a,b){return a.acc-b.acc;}).slice(0,3);
+  var html='<div class="card log-sum">📊 <b>学习画像</b><br>'+
+    '累计答题记录 <b>'+logs.length+'</b> 次（闯关 '+byType.level+' · 复习 '+byType.review+' · 周考 '+byType.exam+'）<br>'+
+    '累计答对 <b>'+S.rightTotal+'</b> 题（周期宝箱 '+S.cycles+' 个）· 连续学习 <b>'+streak+'</b> 天 · 平均正确率 <b>'+avg+'%</b><br>'+
+    (weak.length?'💪 最需加强：'+weak.map(function(w){return w.s+'('+w.acc+'%)'}).join('、'):'')+
+    (STORAGE_OK?'':'<br>⚠️ 本机存储被禁用，记录无法持久保存')+'</div>'+
+    '<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">'+
+    '<button class="btn small" data-act="export">📤 导出存档</button>'+
+    '<button class="btn small ghost" data-act="import">📥 导入存档</button>'+
+    '<input type="file" id="import-file" accept=".json,application/json" style="display:none"></div>';
+  logs.reverse().slice(0,60).forEach(function(l){
+    var icon=l.type==='level'?'🗡️':l.type==='review'?'🔄':'📝';
+    html+='<div class="card log-item"><span class="lt">'+l.d+' '+l.tm+'</span>'+icon+' <span class="lm">'+esc(l.name)+'</span><span class="ls '+(l.win?'win':'lose')+'">'+l.acc+'% · +'+l.coins+'🪙</span></div>';
+  });
+  box.innerHTML=html;
+}
+function renderC(){
+  var cHtml='<div style="font-size:13px;color:var(--muted);margin-bottom:10px">通关过的秘境会自动收录名师课程，点击卡片跳转 B站/抖音观看：</div>';
+  if(!S.courses.length){ cHtml+='<div class="card wr-empty">还没有课程——通关任意关卡即可解锁。</div>'; }
+  var grouped={};
+  S.courses.forEach(function(c){ (grouped[c.sub]=grouped[c.sub]||[]).push(c.teacher); });
+  Object.keys(grouped).forEach(function(sid){
+    var sub=subMeta(sid); if(!sub.id)return;
+    cHtml+='<h3 style="font-family:KaiTi,serif;margin:14px 0 8px;color:var(--gold2)">'+sub.icon+' '+sub.name+'境</h3>';
+    (window.COURSES[sid]||[]).forEach(function(c){
+      if(grouped[sid].indexOf(c.teacher)<0) return;
+      cHtml+='<div class="card course"><div class="row"><span class="plat'+(c.platform==='B站'?'':' dy')+'">'+c.platform+'</span><b>'+esc(c.teacher)+'</b></div>'+
+        '<p>'+esc(c.focus)+'</p><a class="go" href="'+c.url+'" target="_blank" rel="noopener">前往观看 →</a></div>';
+    });
+  });
+  if((window.COURSES.bonus||[]).length && Object.keys(grouped).length){
+    cHtml+='<h3 style="font-family:KaiTi,serif;margin:14px 0 8px;color:var(--gold2)">🎁 跨科彩蛋 · 抖音合集盘点</h3>';
+    window.COURSES.bonus.forEach(function(c){
+      cHtml+='<div class="card course"><div class="row"><span class="plat dy">抖音</span><b>'+esc(c.teacher)+'</b></div><p>'+esc(c.focus)+'</p><a class="go" href="'+c.url+'" target="_blank" rel="noopener">前往观看 →</a></div>';
+    });
+  }
+  $('#codex-c').innerHTML=cHtml;
+}
+
+/* ---------- 导出/导入 ---------- */
+function exportSave(){
+  var blob=new Blob([JSON.stringify(S)],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='学习大冒险存档_'+(S.name||'player')+'_'+today()+'.json';
+  document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+  toast('📤 存档已导出为 JSON 文件');
+}
+function importSave(file){
+  var rd=new FileReader();
+  rd.onload=function(){ try{
+    var o=JSON.parse(rd.result);
+    if(!o||!o.done) throw 0;
+    S=migrate(o); save(); refreshHud(); show('map'); toast('📥 存档导入成功，欢迎回来，'+S.name);
+  }catch(e){ toast('❌ 这个文件不是有效的存档'); } };
+  rd.readAsText(file);
+}
+
+/* ---------- 全局事件委托（v3：修复点击失效核心） ---------- */
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var act=t.closest?t.closest('[data-act]'):null;
+  if(act){
+    var a=act.getAttribute('data-act');
+    if(a==='toggle'){ act.closest('.region').classList.toggle('open'); if(act.closest('.region').classList.contains('open')){ var bd=act.closest('.region').querySelector('.region-body'); if(bd)bd.scrollIntoView({behavior:'smooth',block:'nearest'});} return; }
+    if(a==='review'){ if(dueCount()>0) startReview(); else toast('没有到期的复习题，先去闯关吧！'); return; }
+    if(a==='exam'){ startExam(); return; }
+    if(a==='review-start'){ if(dueCount()>0) startReview(); else toast('最近的复习还没到期'); return; }
+    if(a==='export'){ exportSave(); return; }
+    if(a==='import'){ var f=$('#import-file'); if(f)f.click(); return; }
+  }
+  var node=t.closest?t.closest('.node'):null;
+  if(node){
+    if(node.classList.contains('locked')){ toast('先通关上一关才能解开这道门 🔐'); return; }
+    startRun(node.getAttribute('data-ch')); return;
+  }
+  var opt=t.closest?t.closest('#qopts .opt'):null;
+  if(opt){ answer(parseInt(opt.getAttribute('data-i'),10), opt); return; }
+  var fbtn=t.closest?t.closest('[data-forge]'):null;
+  if(fbtn && !fbtn.disabled){ forge(fbtn.getAttribute('data-forge')); return; }
+  if(t.id==='btn-cont' || (t.closest&&t.closest('#btn-cont'))){ stopHold(); if(!R)return; R.i++; if(R.mode==='run')moveObst(); nextQ(); return; }
+});
+document.addEventListener('change',function(e){
+  if(e.target&&e.target.id==='import-file'&&e.target.files[0]){ importSave(e.target.files[0]); }
+});
+
+/* ---------- 启动 ---------- */
+$('#btn-next').addEventListener('click',function(){ show('map'); });
+$('#btn-retry').addEventListener('click',function(){ if(lastRun&&lastRun.ch) startRun(lastRun.ch.id); });
+$('#nav-map').addEventListener('click',function(){ show('map'); });
+$('#nav-codex').addEventListener('click',function(){ show('codex'); });
+$('#nav-reset').addEventListener('click',function(){
+  if(confirm('确定清空全部进度重新开始吗？（建议先导出存档）')){ if(STORAGE_OK)try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }
+});
+$('#btn-quit').addEventListener('click',function(){
+  if(R){ clearTimers();
+    if(R.coins>0) addCoins(R.coins);
+    addLog(R.mode,R.title,R.coins,Math.round(R.right/Math.max(1,R.i)*100),false);
+    checkCycle(); checkBadges(); save(); refreshHud(); R=null;
+    toast('已撤退：金币入账，记录已存');
+  }
+  show('map');
+});
+$$('.tab').forEach(function(t){ t.addEventListener('click',function(){ curTab=t.getAttribute('data-tab'); renderCodex(); }); });
+
+function boot(){
+  var saved=load();
+  if(saved && (Object.keys(saved.done||{}).length || (saved.logs&&saved.logs.length))){
+    S=migrate(saved);
+    $('#btn-continue').style.display='inline-block';
+    $('#btn-go').textContent='🔄 重新开始（清空进度）';
+    $('#intro-box').innerHTML='<b>冒险日志</b><br>'+esc(STORY.intro)+'<br><br>欢迎回来，'+esc(S.name)+'！累计答对 '+S.rightTotal+' 题'+(dueCount()>0?'，今天有 '+dueCount()+' 道错题到期待复习 🔄':'')+(S.weapons.length?'，武器库已收藏 '+S.weapons.length+' 把武器 ⚔️':'')+'。';
+  }else{
+    S=freshState();
+    $('#intro-box').innerHTML='<b>冒险手记 · 序章</b><br>'+esc(STORY.intro)+'<br><br>🧩 新玩法：答对一套题掉落<b>学科碎片</b>，集齐 5 枚合成<b>魔法武器</b>（见背包⚔️）；累计答对 100 题开启<b>百击宝箱</b>！';
+  }
+  if(!STORAGE_OK){ toast('⚠️ 本机存储不可用，进度无法保存，建议改用系统浏览器打开'); }
+}
+$('#btn-go').addEventListener('click',function(){
+  var nm=$('#name-input').value.trim()||'小鸢';
+  S=freshState(); S.name=nm;
+  save(); refreshHud(); show('map'); toast('冒险开始，'+nm+'！');
+});
+$('#btn-continue').addEventListener('click',function(){ refreshHud(); show('map'); });
+boot();
+})();
+
+</script>
+</body>
+</html>
